@@ -446,6 +446,17 @@ async fn a_new_server_waits_for_its_owner() {
 }
 
 #[tokio::test]
+async fn people_can_log_in_to_the_sample_on_a_new_server() {
+    let s = site_with(|c| c.open_signup = false).await;
+    let p = s.nobody();
+    assert_eq!(p.get("/setup").await["can_log_in"], false);
+    teamspace_server::demo::create(&s.app, time::OffsetDateTime::now_utc()).await.unwrap();
+    let setup = p.get("/setup").await;
+    // The log in form shows, and the first real company can still be made.
+    assert_eq!((&setup["ready"], &setup["can_log_in"]), (&json!(false), &json!(true)));
+}
+
+#[tokio::test]
 async fn the_spending_limit_stops_the_first_request_too() {
     let s = site().await;
     let a = s.company("Alpha").await;

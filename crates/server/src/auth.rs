@@ -225,6 +225,8 @@ async fn signed_in(app: &App, headers: &HeaderMap, me: PersonId, password_hash: 
 pub struct Setup {
     /// False on a new server: the first person creates the company.
     pub ready: bool,
+    /// Someone has an account here, if only in the sample company.
+    pub can_log_in: bool,
     pub open_signup: bool,
     pub can_email: bool,
     /// The first sign-up needs the link that setting up the server printed.
@@ -235,6 +237,7 @@ pub async fn setup(State(app): State<Shared>) -> Answer<Setup> {
     let ready = app.store.has_workspace().await?;
     Ok(Json(Setup {
         ready,
+        can_log_in: app.store.has_login().await?,
         needs_link: !ready && app.config.setup_code.is_some(),
         open_signup: app.config.open_signup,
         can_email: app.config.mail.is_some(),

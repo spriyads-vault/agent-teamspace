@@ -4,7 +4,11 @@ export type Setup = {
 /**
  * False on a new server: the first person creates the company.
  */
-ready: boolean, open_signup: boolean, can_email: boolean, 
+ready: boolean, 
+/**
+ * Someone has an account here, if only in the sample company.
+ */
+can_log_in: boolean, open_signup: boolean, can_email: boolean, 
 /**
  * The first sign-up needs the link that setting up the server printed.
  */

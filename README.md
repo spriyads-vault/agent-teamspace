@@ -21,7 +21,7 @@ cd agent-teamspace
 ./scripts/start --demo
 ```
 
-Open <http://localhost:8080> and log in with the address and password that it prints. You are now in a sample company. Its agents answer without a key, and nothing it does leaves your computer.
+Open <http://localhost:8080> and log in with the address and password that it prints. They are shown once, so keep them. You are now in a sample company. Its agents answer without a key, and nothing it does leaves your computer.
 
 For your own company, log out and choose **Create an account**. Then:
 

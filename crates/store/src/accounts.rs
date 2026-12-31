@@ -115,6 +115,14 @@ impl Store {
             .await?)
     }
 
+    /// Can anyone log in here? The sample company counts too.
+    ///
+    /// # Errors
+    /// If the database fails.
+    pub async fn has_login(&self) -> Result<bool> {
+        Ok(sqlx::query_scalar("select exists (select 1 from logins)").fetch_one(&self.pool).await?)
+    }
+
     /// Creates a company, its owner, and the owner's private Ask room.
     /// With `only_first`, it works only on a server that has no company yet.
     ///

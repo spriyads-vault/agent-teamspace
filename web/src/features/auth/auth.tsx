@@ -28,7 +28,7 @@ export function Auth({ setup, onIn }: { setup: Setup | null; onIn: () => void })
   else if (page === 'reset' && token) form = <Reset token={token} onFrame={setFrame} onDone={() => { setNote('Your password is changed. Log in with the new one.'); go('login'); }} />;
   else if (page === 'forgot') form = <Forgot canEmail={canEmail} onFrame={setFrame} />;
   else if (page === 'request') form = <RequestInvite onFrame={setFrame} />;
-  else if (open && (page === 'signup' || !setup.ready)) form = <SignUp canEmail={canEmail} link={page === 'signup' && token ? token : null} blocked={setup.needs_link && !(page === 'signup' && token)} onIn={onIn} onFrame={setFrame} say={setSay} />;
+  else if (open && (page === 'signup' || !setup.can_log_in)) form = <SignUp canEmail={canEmail} link={page === 'signup' && token ? token : null} blocked={setup.needs_link && !(page === 'signup' && token)} onIn={onIn} onFrame={setFrame} say={setSay} />;
   else form = <LogIn note={note} onIn={onIn} onFrame={setFrame} say={setSay} />;
 
   return (
@@ -37,7 +37,7 @@ export function Auth({ setup, onIn }: { setup: Setup | null; onIn: () => void })
         <header>
           <Logo size={28} />Teamspace
           <span>
-            {frame.corner === 'login' && setup?.ready && <><span className="wideonly">Have an account? </span><Go to="login">Log in</Go></>}
+            {frame.corner === 'login' && setup?.can_log_in && <><span className="wideonly">Have an account? </span><Go to="login">Log in</Go></>}
             {frame.corner === 'signup' && <><span className="wideonly">New here? </span>{open ? <Go to="signup">Create an account</Go> : <Go to="request">Request an invite</Go>}</>}
           </span>
         </header>
