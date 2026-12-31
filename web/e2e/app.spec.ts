@@ -214,6 +214,83 @@ test('everything a person can add by hand', async ({ page }) => {
   expect(wrong).toEqual([]);
 });
 
+test('an agreement is written, checked by a colleague, redrafted and signed', async ({ page, browser }) => {
+  const wrong = watch(page);
+  await start(page);
+  await call(page, 'put', '/connections/anthropic', { key: 'test-key', model: '', base });
+  const maya = await join(page, browser, 'Maya');
+  await page.getByRole('button', { name: 'Add something' }).click();
+  await page.getByRole('menuitem', { name: 'Add an agreement' }).click();
+  await page.getByLabel('Company', { exact: true }).fill('Halden Tools');
+  await page.getByRole('dialog').getByRole('button', { name: 'Write it' }).click();
+  await expect(page.getByText('This agreement is empty')).toBeVisible();
+  await page.getByRole('button', { name: 'Edit', exact: true }).click();
+  await page.getByLabel('Page text').fill('## 1. Term\n\nThis agreement lasts five years.');
+  await page.getByRole('button', { name: 'Save', exact: true }).click();
+  await expect(page.locator('.paper').getByText('lasts five years')).toBeVisible();
+
+  const { hash } = new URL(page.url());
+  await maya.goto(hash);
+  await expect(maya.getByText('This page is not here')).toBeVisible();
+  await page.getByRole('button', { name: 'Ask Maya to check' }).click();
+  await expect(page.getByText('Maya is reading it')).toBeVisible();
+  await maya.reload();
+  await expect(maya.locator('.paper').getByText('lasts five years')).toBeVisible();
+  await maya.getByLabel('Your notes').fill('Two years, not five; Name both sides');
+  await maya.getByRole('button', { name: 'Leave a note' }).click();
+  await expect(page.getByText('Maya left two notes')).toBeVisible();
+
+  const id = hash.split('/').pop() ?? '';
+  answers.push(
+    tool('read_page', { id }),
+    tool('edit_page', { id, version: '2', title: 'Halden Tools NDA', body: '## 1. Term\n\nThis agreement between both sides lasts two years.' }),
+    text('Both changes are in.'),
+  );
+  await page.getByRole('button', { name: 'Redraft with the notes' }).click();
+  await expect(page.locator('.paper').getByText(/lasts/)).toContainText('two years', { timeout: 20_000 });
+  await expect(page.locator('.paper').getByRole('heading', { name: '1. Term' })).toBeVisible();
+  await shot(page, 'agreement');
+  // Nothing is sent by Teamspace yet, so the button must not say that it is.
+  await expect(page.getByRole('button', { name: 'Send for signature' })).toHaveCount(0);
+  await page.getByRole('button', { name: 'Mark as sent' }).click();
+  await expect(page.locator('.doctop').getByRole('button', { name: 'Edit' })).toHaveCount(0);
+  await page.getByRole('button', { name: 'Mark as signed' }).click();
+  await expect(maya.locator('.doctop').getByText('Signed', { exact: true })).toBeVisible();
+  expect(wrong).toEqual([]);
+});
+
+test('a group talks, an outsider sees nothing, and an agent answers everyone', async ({ page, browser }) => {
+  await start(page);
+  await call(page, 'put', '/connections/anthropic', { key: 'test-key', model: '', base });
+  const [maya, tom, ines] = [await join(page, browser, 'Maya'), await join(page, browser, 'Tom'), await join(page, browser, 'Ines')];
+  await page.getByRole('button', { name: 'New room' }).click();
+  await page.getByLabel('Name').fill('Launch team');
+  await page.getByText('Only people I pick').click();
+  await page.getByRole('checkbox', { name: /Maya/ }).check();
+  await page.getByRole('checkbox', { name: /Tom/ }).check();
+  await page.getByRole('button', { name: 'Create room' }).click();
+  for (const p of [maya, tom]) {
+    await p.getByRole('navigation').getByRole('button', { name: /Launch team/ }).click();
+    await expect(p.getByRole('heading', { name: 'Launch team' })).toBeVisible();
+  }
+  const talk: [Page, string][] = [[page, 'Are we ready for Friday?'], [maya, 'Design is ready'], [tom, 'Code needs a day']];
+  for (const [who, words] of talk) {
+    await say(who, words);
+    for (const p of [page, maya, tom]) await expect(p.locator('.log').getByText(words)).toBeVisible();
+  }
+  answers.push(text('Not yet. Tom needs a day.'));
+  await say(maya, '@claude are we ready?');
+  for (const p of [page, maya, tom]) await expect(p.locator('.log').getByText('Not yet. Tom needs a day.')).toBeVisible();
+  await expect(ines.getByRole('button', { name: /Launch team/ })).toHaveCount(0);
+
+  await maya.getByRole('navigation').getByRole('button', { name: 'Tom' }).click();
+  await expect(maya.getByRole('heading', { name: 'Tom', level: 2 })).toBeVisible();
+  await say(maya, 'Only for you');
+  await tom.getByRole('navigation').getByRole('button', { name: /Maya/ }).click();
+  await expect(tom.locator('.log').getByText('Only for you')).toBeVisible();
+  await expect(page.getByText('Only for you')).toHaveCount(0);
+});
+
 test('every settings page opens, in the light and in the dark', async ({ page }) => {
   const wrong = watch(page);
   await start(page);

@@ -2,6 +2,10 @@
 
 Every change that people notice is listed here. Versions follow [semantic versioning](https://semver.org).
 
+## Not released yet
+
+**Fixed:** agreements in your own company. You can now write and edit them, the colleague you ask to check one can open it, and an agent can redraft it with their notes. The last button now says **Mark as sent**, because Teamspace does not send agreements yet.
+
 ## 0.1.0, 31 December 2026
 
 The first version.

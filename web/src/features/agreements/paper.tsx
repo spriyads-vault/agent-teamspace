@@ -4,9 +4,13 @@ import { Fragment, type ReactNode } from 'react';
 /** Text between == and == is new, and gets a blue mark. */
 const marked = (text: string): ReactNode => text.split('==').map((t, n) => (n % 2 ? <mark key={n}>{t}</mark> : <Fragment key={n}>{t}</Fragment>));
 
+/** The first block lists the key terms, such as "Term: two years". */
+const termsOf = (body: string) => (body.trim().split(/\n\s*\n/)[0] ?? '').split('\n').map((l) => /^([A-Z][a-z]+): (.+)$/.exec(l));
+export const startsWithTerms = (body: string) => termsOf(body).every(Boolean);
+
 export function Paper({ company, title, body }: { company: string; title: string; body: string }) {
   const blocks = body.trim().split(/\n\s*\n/);
-  const terms = (blocks[0] ?? '').split('\n').map((l) => /^([A-Z][a-z]+): (.+)$/.exec(l));
+  const terms = termsOf(body);
   const hasTerms = terms.every(Boolean);
   // One block of text with no parts is shown as it is, however cramped.
   if (blocks.length === 1 && !hasTerms) {
