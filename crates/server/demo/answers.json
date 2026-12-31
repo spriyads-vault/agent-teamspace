@@ -1,0 +1,750 @@
+[
+ {
+  "words": [
+   [
+    "redraft",
+    "notes"
+   ]
+  ],
+  "think": "Reading Maya’s notes",
+  "steps": [
+   {
+    "title": "Reading three notes",
+    "detail": "Layout, key terms, length",
+    "sources": [
+     {
+      "name": "Notes",
+      "count": "3"
+     }
+    ]
+   },
+   {
+    "title": "Checking the two-year term",
+    "detail": "It matches the call notes from 18 December",
+    "sources": [
+     {
+      "name": "Call notes",
+      "count": "1"
+     }
+    ]
+   },
+   {
+    "title": "Rebuilding the page",
+    "detail": "Names and key terms are at the top",
+    "sources": []
+   },
+   {
+    "title": "Comparing both versions",
+    "detail": "Only the term changed in meaning",
+    "sources": []
+   }
+  ],
+  "text": "Version 3 is ready. I made all three changes and marked the new wording. Maya, Tom and Ines have been told.",
+  "cards": [
+   "work:Halden Tools"
+  ],
+  "chips": [],
+  "then": "new_version"
+ },
+ {
+  "words": [
+   [
+    "fix"
+   ],
+   [
+    "reminder"
+   ]
+  ],
+  "think": "Reading what was not proven",
+  "steps": [
+   {
+    "title": "Repeating the failed test",
+    "detail": "Two bookings sent two emails",
+    "sources": [
+     {
+      "name": "Tests",
+      "count": "1"
+     }
+    ]
+   },
+   {
+    "title": "Fixing the cause",
+    "detail": "One reminder per person per day",
+    "sources": [
+     {
+      "name": "GitHub",
+      "count": "1 file"
+     }
+    ]
+   },
+   {
+    "title": "Testing all four claims again",
+    "detail": "4 of 4 proven",
+    "sources": [
+     {
+      "name": "Tests",
+      "count": "25"
+     },
+     {
+      "name": "Screens",
+      "count": "3"
+     }
+    ]
+   }
+  ],
+  "text": "Fixed. A person with two bookings now gets one email that lists both. All four claims are proven, and I added a test so this cannot come back.",
+  "cards": [
+   "work:Reminder emails"
+  ],
+  "chips": [],
+  "then": "proven"
+ },
+ {
+  "words": [
+   [
+    "why",
+    "decide",
+    "decision",
+    "chose"
+   ]
+  ],
+  "think": "Looking through what you decided",
+  "steps": [
+   {
+    "title": "Searching your decisions",
+    "detail": "42 saved, 2 match",
+    "sources": [
+     {
+      "name": "Decisions",
+      "count": "42"
+     }
+    ]
+   },
+   {
+    "title": "Finding where it was said",
+    "detail": "A call on 18 December",
+    "sources": [
+     {
+      "name": "Call notes",
+      "count": "1"
+     },
+     {
+      "name": "Rooms",
+      "count": "86"
+     }
+    ]
+   }
+  ],
+  "text": "You chose two years on the Halden call on 18 December. Elena said her legal team refuses five, and two years covers the pilot. One of your agents went against another decision today, about pricing.",
+  "cards": [
+   "decision:NDAs last two years",
+   "decision:Charge by café, not by person"
+  ],
+  "chips": [
+   "What should I work on next?"
+  ]
+ },
+ {
+  "words": [
+   [
+    "next",
+    "goal",
+    "focus",
+    "grow"
+   ]
+  ],
+  "think": "Comparing this week with your goal",
+  "steps": [
+   {
+    "title": "Reading your goal and today’s numbers",
+    "detail": "34 of 40 active cafés",
+    "sources": [
+     {
+      "name": "Goal",
+      "count": "1"
+     },
+     {
+      "name": "Metrics sheet",
+      "count": "1"
+     }
+    ]
+   },
+   {
+    "title": "Looking for what holds you back",
+    "detail": "3 cafés stopped at sign-up this week",
+    "sources": [
+     {
+      "name": "Sign-ups",
+      "count": "11"
+     },
+     {
+      "name": "Gmail",
+      "count": "214"
+     }
+    ]
+   },
+   {
+    "title": "Checking what you already decided",
+    "detail": "Ten new cafés, not thirty",
+    "sources": [
+     {
+      "name": "Decisions",
+      "count": "42"
+     }
+    ]
+   }
+  ],
+  "text": "Work on sign-up first. Three cafés stopped there this week, and that is the shortest way to 40. I prepared three moves and parked three ideas that do not help the goal.",
+  "cards": [
+   "goal"
+  ],
+  "chips": [
+   "Is anything waiting for my review?"
+  ]
+ },
+ {
+  "words": [
+   [
+    "review",
+    "approve"
+   ]
+  ],
+  "think": "Collecting finished work",
+  "steps": [
+   {
+    "title": "Reading what the agents finished",
+    "detail": "1 change, 4 claims",
+    "sources": [
+     {
+      "name": "GitHub",
+      "count": "1"
+     },
+     {
+      "name": "Agents",
+      "count": "3"
+     }
+    ]
+   },
+   {
+    "title": "Testing each claim again",
+    "detail": "3 proven, 1 not proven",
+    "sources": [
+     {
+      "name": "Tests",
+      "count": "24"
+     },
+     {
+      "name": "Screens",
+      "count": "3"
+     }
+    ]
+   },
+   {
+    "title": "Checking keys, access and undo",
+    "detail": "All safe",
+    "sources": [
+     {
+      "name": "Safety checks",
+      "count": "3"
+     }
+    ]
+   }
+  ],
+  "text": "One change is ready, but do not approve it yet. Claude says nobody gets two reminders. I tested that, and a person with two bookings did get two.",
+  "cards": [
+   "work:Reminder emails"
+  ],
+  "chips": [
+   "What should I work on next?"
+  ]
+ },
+ {
+  "words": [
+   [
+    "draft",
+    "reply",
+    "write"
+   ],
+   [
+    "amira",
+    "login"
+   ]
+  ],
+  "think": "Checking what happened to Amira’s login",
+  "steps": [
+   {
+    "title": "Reading the thread",
+    "detail": "2 emails since Monday",
+    "sources": [
+     {
+      "name": "Gmail",
+      "count": "2"
+     }
+    ]
+   },
+   {
+    "title": "Checking the fix",
+    "detail": "It went live last night",
+    "sources": [
+     {
+      "name": "GitHub",
+      "count": "1"
+     }
+    ]
+   }
+  ],
+  "text": "The reply to Amira is ready. It says login works again and apologises for the two days.",
+  "cards": [
+   "work:Amira Khan"
+  ],
+  "chips": [
+   "Which emails should I act on?"
+  ]
+ },
+ {
+  "words": [
+   [
+    "draft",
+    "reply",
+    "write"
+   ],
+   [
+    "rowan",
+    "account",
+    "year"
+   ]
+  ],
+  "think": "Checking your year-end date",
+  "steps": [
+   {
+    "title": "Reading the thread",
+    "detail": "1 email from Rowan",
+    "sources": [
+     {
+      "name": "Gmail",
+      "count": "1"
+     }
+    ]
+   },
+   {
+    "title": "Checking your company records",
+    "detail": "Year end is 31 December",
+    "sources": [
+     {
+      "name": "Documents",
+      "count": "1"
+     }
+    ]
+   }
+  ],
+  "text": "The reply to Rowan is ready. It confirms 31 December.",
+  "cards": [
+   "work:Rowan Bell"
+  ],
+  "chips": [
+   "Which emails should I act on?"
+  ]
+ },
+ {
+  "words": [
+   [
+    "draft",
+    "reply",
+    "write"
+   ]
+  ],
+  "think": "Checking what you promised Jonas",
+  "steps": [
+   {
+    "title": "Reading the thread",
+    "detail": "4 emails since 12 December",
+    "sources": [
+     {
+      "name": "Gmail",
+      "count": "4"
+     }
+    ]
+   },
+   {
+    "title": "Getting the December numbers",
+    "detail": "34 cafés, 1,120 bookings",
+    "sources": [
+     {
+      "name": "Metrics sheet",
+      "count": "1"
+     }
+    ]
+   },
+   {
+    "title": "Matching how you usually write",
+    "detail": "Short, warm, signed with your first name",
+    "sources": [
+     {
+      "name": "Sent mail",
+      "count": "41"
+     }
+    ]
+   }
+  ],
+  "text": "The reply to Jonas is ready. It has the café and booking numbers and offers a call next week. Read it before you send it.",
+  "cards": [
+   "work:Jonas Weber"
+  ],
+  "chips": [
+   "Which emails should I act on?"
+  ]
+ },
+ {
+  "words": [
+   [
+    "mail",
+    "inbox"
+   ]
+  ],
+  "think": "Deciding which emails need you and not someone else",
+  "steps": [
+   {
+    "title": "Reading email since yesterday",
+    "detail": "214 found, 179 need nothing",
+    "sources": [
+     {
+      "name": "Gmail",
+      "count": "214"
+     }
+    ]
+   },
+   {
+    "title": "Matching people to live work",
+    "detail": "Halden and Fieldstone are both live",
+    "sources": [
+     {
+      "name": "Agreements",
+      "count": "9"
+     },
+     {
+      "name": "Rooms",
+      "count": "86"
+     }
+    ]
+   },
+   {
+    "title": "Looking for promises and dates",
+    "detail": "You told Jonas “by the 30th”",
+    "sources": [
+     {
+      "name": "Sent mail",
+      "count": "41"
+     }
+    ]
+   },
+   {
+    "title": "Preparing replies",
+    "detail": "3 ready, 1 waits for a document",
+    "sources": []
+   }
+  ],
+  "text": "Four emails need you. Start with Jonas, because the numbers are due tonight. Elena is second, since her NDA is holding up the pilot. The other two are quick, and the replies are ready.",
+  "cards": [
+   "work:Jonas Weber",
+   "work:Elena Costa",
+   "work:Amira Khan",
+   "work:Rowan Bell"
+  ],
+  "chips": [
+   "Draft a reply to Jonas",
+   "Where are our NDAs?"
+  ]
+ },
+ {
+  "words": [
+   [
+    "code",
+    "github",
+    "gitlab",
+    "pull",
+    "issue",
+    "bug"
+   ]
+  ],
+  "think": "Looking for what moved and what is stuck",
+  "steps": [
+   {
+    "title": "Reading the last seven days",
+    "detail": "18 merged, 5 open",
+    "sources": [
+     {
+      "name": "GitHub",
+      "count": "23 changes"
+     }
+    ]
+   },
+   {
+    "title": "Finding what is not moving",
+    "detail": "2 wait for a reviewer",
+    "sources": [
+     {
+      "name": "Reviews",
+      "count": "12"
+     }
+    ]
+   },
+   {
+    "title": "Checking who knows that page",
+    "detail": "Ines wrote most of it",
+    "sources": [
+     {
+      "name": "History",
+      "count": "140 commits"
+     }
+    ]
+   }
+  ],
+  "text": "It was a strong week with one blockage. 18 changes merged, up from 14 the week before. Two are waiting because Tom wrote them and is also the only reviewer. Ines knows that page best.",
+  "cards": [
+   "code",
+   "item:Send a photo before booking",
+   "item:Faster café search"
+  ],
+  "chips": [
+   "What are the agents doing?",
+   "What needs my attention today?"
+  ]
+ },
+ {
+  "words": [
+   [
+    "nda",
+    "agreement",
+    "contract",
+    "halden",
+    "sign"
+   ]
+  ],
+  "think": "Checking which documents are still open",
+  "steps": [
+   {
+    "title": "Opening every agreement",
+    "detail": "6 signed, 3 not signed",
+    "sources": [
+     {
+      "name": "Agreements",
+      "count": "9"
+     }
+    ]
+   },
+   {
+    "title": "Reading the history of the three",
+    "detail": "Halden is still with us",
+    "sources": [
+     {
+      "name": "E-sign",
+      "count": "14 events"
+     }
+    ]
+   },
+   {
+    "title": "Checking your calendar",
+    "detail": "The Halden call is on Friday",
+    "sources": [
+     {
+      "name": "Calendar",
+      "count": "6 events"
+     }
+    ]
+   }
+  ],
+  "text": "Six of nine NDAs are signed. Halden is the urgent one: we have not sent it yet, and the call is on Friday. The other two are with the other side.",
+  "cards": [
+   "work:Halden Tools",
+   "work:Fieldstone Ventures",
+   "work:Northgate Libraries"
+  ],
+  "chips": [
+   "What needs my attention today?"
+  ]
+ },
+ {
+  "words": [
+   [
+    "linkedin",
+    "outreach",
+    "request"
+   ]
+  ],
+  "think": "Comparing who accepts and who does not",
+  "steps": [
+   {
+    "title": "Counting requests your team marked as sent",
+    "detail": "42 this month",
+    "sources": [
+     {
+      "name": "Outreach",
+      "count": "42"
+     }
+    ]
+   },
+   {
+    "title": "Comparing the groups",
+    "detail": "Café leads accept most often",
+    "sources": [
+     {
+      "name": "Contacts",
+      "count": "42"
+     }
+    ]
+   },
+   {
+    "title": "Writing notes for this week",
+    "detail": "7 ready, 1 being written",
+    "sources": []
+   }
+  ],
+  "text": "17 of 42 requests are accepted so far. Café leads accept 60% of the time and funders 25%, so I moved café leads to the front of this week’s plan.",
+  "cards": [
+   "outreach"
+  ],
+  "chips": [
+   "What are the agents doing?"
+  ]
+ },
+ {
+  "words": [
+   [
+    "agent"
+   ]
+  ],
+  "think": "Checking on every running agent",
+  "steps": [
+   {
+    "title": "Reading their progress",
+    "detail": "3 working, none stuck",
+    "sources": [
+     {
+      "name": "Agents",
+      "count": "3"
+     }
+    ]
+   },
+   {
+    "title": "Checking what they spent",
+    "detail": "All inside their monthly limits",
+    "sources": [
+     {
+      "name": "Usage",
+      "count": "£31"
+     }
+    ]
+   }
+  ],
+  "text": "Three agents are working and none needs you. Claude is closest to done, on the reminder emails.",
+  "cards": [
+   "run:Writing the reminder emails feature",
+   "run:Finding 20 repair charities",
+   "run:Collecting what people say"
+  ],
+  "chips": [
+   "How is the code going?"
+  ]
+ },
+ {
+  "words": [
+   [
+    "attention",
+    "today",
+    "need",
+    "update",
+    "urgent",
+    "happening"
+   ]
+  ],
+  "think": "Working out what “today” means for you",
+  "steps": [
+   {
+    "title": "Searching email and messages",
+    "detail": "214 emails, 86 messages",
+    "sources": [
+     {
+      "name": "Gmail",
+      "count": "214"
+     },
+     {
+      "name": "Rooms",
+      "count": "86"
+     }
+    ]
+   },
+   {
+    "title": "Checking code, NDAs and outreach",
+    "detail": "1 change has no reviewer, 1 NDA is unfinished",
+    "sources": [
+     {
+      "name": "GitHub",
+      "count": "5 open"
+     },
+     {
+      "name": "Agreements",
+      "count": "3 open"
+     }
+    ]
+   },
+   {
+    "title": "Reading your calendar and promises",
+    "detail": "Numbers are due tonight, Halden call on Friday",
+    "sources": [
+     {
+      "name": "Calendar",
+      "count": "6 events"
+     }
+    ]
+   },
+   {
+    "title": "Putting the most urgent first",
+    "detail": "3 things need you",
+    "sources": []
+   }
+  ],
+  "text": "Three things need you today. Jonas is waiting for the December numbers, and you promised them by tonight. Elena needs the Halden NDA before Friday’s call. One change in code has no reviewer, so it cannot go out.",
+  "cards": [
+   "work:Jonas Weber",
+   "work:Elena Costa",
+   "work:Halden Tools",
+   "item:Send a photo before booking"
+  ],
+  "chips": [
+   "Draft a reply to Jonas",
+   "Which emails should I act on?",
+   "How is the code going?"
+  ]
+ },
+ {
+  "words": [],
+  "think": "Working out where to look",
+  "steps": [
+   {
+    "title": "Searching everything you connected",
+    "detail": "No clear match in the sample data",
+    "sources": [
+     {
+      "name": "Gmail",
+      "count": "214"
+     },
+     {
+      "name": "GitHub",
+      "count": "23"
+     },
+     {
+      "name": "Rooms",
+      "count": "86"
+     }
+    ]
+   }
+  ],
+  "text": "This sample company only has answers about email, code, NDAs, outreach and agents. Try one of these.",
+  "cards": [],
+  "chips": [
+   "What needs my attention today?",
+   "Which emails should I act on?",
+   "Where are our NDAs?"
+  ]
+ }
+]

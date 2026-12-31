@@ -1,0 +1,19 @@
+Between: Mendwell Ltd and Halden Tools Ltd
+Purpose: A pilot of booking software in Halden repair shops
+Lasts: ==Two years from the last signature==
+Law: Scotland
+
+1. What is confidential
+Anything one party gives the other, in any form, that is marked confidential or would reasonably be understood to be.
+
+2. How it may be used
+Only for the purpose above, and only by staff and advisers who need it and are bound to keep it confidential.
+
+3. How long this lasts
+==The duties in this agreement last for two years from the date of the last signature.==
+
+4. What is not covered
+Information that is public, was already known, or was developed independently.
+
+5. Return and deletion
+On request, each party will return or delete the information it holds.

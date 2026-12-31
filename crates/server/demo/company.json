@@ -1,0 +1,2429 @@
+{
+ "anchor": "2026-12-30",
+ "name": "Mendwell",
+ "goal": "40 active cafés by 31 January",
+ "goal_unit": "cafés",
+ "goal_done": 34,
+ "goal_target": 40,
+ "goal_by": "2027-01-31",
+ "prefs": {
+  "agents": {
+   "read": "always",
+   "write": "always",
+   "send": "ask",
+   "pay": "ask",
+   "dm": "never"
+  },
+  "limits": {
+   "claude": 50,
+   "chatgpt": 30,
+   "grok": 20
+  },
+  "keys": {
+   "claude": "7Q2x",
+   "chatgpt": "m41K",
+   "grok": "zR08"
+  },
+  "added": {
+   "claude": "Tom",
+   "chatgpt": "Ines",
+   "grok": "Maya"
+  },
+  "ask": true,
+  "mail": true,
+  "warn": true,
+  "stopLimit": true,
+  "join": "ask",
+  "size": "2 to 10"
+ },
+ "plan": {
+  "name": "Team",
+  "next": "14 January",
+  "card": "Visa ending 4242",
+  "expires": "Expires August 2028",
+  "company": "Mendwell Ltd",
+  "receipts": "accounts@mendwell.example",
+  "address": "14 Shore Place, Edinburgh",
+  "vat": "",
+  "bills": [
+   ["14 December 2026", "£39.00"],
+   ["14 November 2026", "£39.00"],
+   ["14 October 2026", "£39.00"]
+  ],
+  "files": "3.1 GB",
+  "approved": 51,
+  "apps": [
+   "github",
+   "gmail",
+   "calendar",
+   "esign",
+   "linkedin",
+   "slack",
+   "sheet"
+  ]
+ },
+ "people": [
+  {
+   "key": "priya",
+   "name": "Priya Raman",
+   "title": "Founder",
+   "role": "owner",
+   "face": 10,
+   "about": "Runs the company and talks to partners.",
+   "away": "",
+   "seen": 0,
+   "writing": "Short and warm. British spelling. Never use exclamation marks.",
+   "prefs": {
+    "news": {
+     "n1": ["app", "phone"],
+     "n2": [
+      "app",
+      "phone",
+      "email"
+     ],
+     "n3": ["app", "phone"],
+     "n4": [
+      "app"
+     ]
+    },
+    "brief": true,
+    "quiet": true,
+    "two": true,
+    "passkey": "MacBook Pro, added on 3 October",
+    "codes": 8
+   }
+  },
+  {
+   "key": "maya",
+   "name": "Maya Lindqvist",
+   "title": "Design",
+   "role": "admin",
+   "face": 109,
+   "about": "Designs the app and everything people see.",
+   "away": "",
+   "seen": 0
+  },
+  {
+   "key": "tom",
+   "name": "Tom Adeyemi",
+   "title": "Engineering",
+   "role": "admin",
+   "face": 45,
+   "about": "Builds and runs the app.",
+   "away": "",
+   "seen": 5
+  },
+  {
+   "key": "ines",
+   "name": "Ines Duarte",
+   "title": "Operations",
+   "role": "member",
+   "face": 84,
+   "about": "Looks after the cafés and volunteers.",
+   "away": "until 2 pm",
+   "seen": 120
+  },
+  {
+   "key": "leo",
+   "name": "Leo Marsh",
+   "title": "Marketing",
+   "role": "member",
+   "face": 164,
+   "about": "Newsletter, social posts and events.",
+   "away": "",
+   "seen": 1440
+  },
+  {
+   "key": "aisha",
+   "name": "Aisha Karim",
+   "title": "Support",
+   "role": "member",
+   "face": 209,
+   "about": "Answers cafés when something goes wrong.",
+   "away": "",
+   "seen": 0
+  }
+ ],
+ "rooms": [
+  {
+   "name": "Partnerships",
+   "private": true,
+   "people": [
+    "maya",
+    "tom",
+    "ines"
+   ],
+   "agents": [
+    "claude"
+   ],
+   "messages": [
+    {
+     "who": "ines",
+     "at": [0, "09:20"],
+     "text": "Halden confirmed Friday at 11. They want the NDA first."
+    }
+   ],
+   "unread": true
+  },
+  {
+   "name": "Product",
+   "private": false,
+   "people": [],
+   "agents": ["claude", "chatgpt"],
+   "messages": [
+    {
+     "who": "tom",
+     "at": [0, "08:40"],
+     "text": "Photo upload is ready, but I need someone else to review it."
+    },
+    {
+     "who": "maya",
+     "at": [0, "08:52"],
+     "text": "It looks great on my phone."
+    }
+   ]
+  }
+ ],
+ "direct": {
+  "maya": "New café page designs are up. Tell me what you think.",
+  "tom": "Login is fixed. It went live last night.",
+  "ines": "Ten cafés are confirmed for spring.",
+  "leo": "The January newsletter is drafted.",
+  "aisha": "Only two support emails today."
+ },
+ "asked": "What needs my attention today?",
+ "tasks": [
+  {
+   "agent": "claude",
+   "by": "tom",
+   "title": "Writing the reminder emails feature",
+   "step": 4,
+   "now": "running the tests for the third time",
+   "before": "Before this: fixed two failing tests"
+  },
+  {
+   "agent": "chatgpt",
+   "by": "ines",
+   "title": "Finding 20 repair charities",
+   "step": 2,
+   "now": "reading the ninth charity’s yearly report",
+   "before": "Before this: ruled out four that work outside the UK"
+  },
+  {
+   "agent": "grok",
+   "by": "maya",
+   "title": "Collecting what people say",
+   "step": 3,
+   "now": "sorting 60 public posts by topic",
+   "before": "Before this: removed 22 repeated posts"
+  }
+ ],
+ "longer": {
+  "Finding 20 repair charities": "Finding 20 repair charities to partner with",
+  "Collecting what people say": "Collecting what people say about repair cafés"
+ },
+ "finished": [
+  {
+   "agent": "claude",
+   "by": "priya",
+   "title": "Halden NDA, version 2",
+   "result": "Shared with you"
+  },
+  {
+   "agent": "chatgpt",
+   "by": "tom",
+   "title": "Four ways to take payments",
+   "result": "Shared with Tom"
+  }
+ ],
+ "nda": "This agreement is made between Mendwell Ltd and Halden Tools Ltd (each a “party”) for the purpose of discussing a pilot of booking software in Halden repair shops. 1. Confidential information means any information given by one party to the other, in any form, that is marked confidential or would reasonably be understood to be confidential. 2. Each party will use the information only for the purpose above and will share it only with staff and advisers who need it and who are bound to keep it confidential. 3. The duties in this agreement last for five years from the date of the last signature. 4. Nothing here applies to information that is public, was already known, or was developed independently. 5. On request each party will return or delete the information it holds. 6. This agreement is governed by the law of Scotland. Signed for Mendwell Ltd ____________ Date ________ Signed for Halden Tools Ltd ____________ Date ________",
+ "decisions": [
+  {
+   "body": "Charge by café, not by person",
+   "why": "Volunteers should never cost a café money",
+   "by": "Priya and Tom",
+   "at": [21, "15:00"]
+  },
+  {
+   "body": "NDAs last two years",
+   "why": "Partners’ lawyers refuse five",
+   "by": "Priya and Maya",
+   "at": [12, "15:00"]
+  },
+  {
+   "body": "Ten new cafés for spring, not thirty",
+   "why": "Ines can support ten well",
+   "by": "Priya and Ines",
+   "at": [9, "15:00"]
+  },
+  {
+   "body": "Never email a café before 9 am",
+   "why": "Volunteers complained",
+   "by": "Aisha",
+   "at": [28, "15:00"]
+  },
+  {
+   "body": "No app to install",
+   "why": "Older volunteers stop there",
+   "by": "Priya and Maya",
+   "at": [46, "15:00"]
+  },
+  {
+   "body": "Show prices without tax",
+   "why": "",
+   "by": "Priya",
+   "at": [60, "12:00"]
+  },
+  {
+   "body": "Use British spelling",
+   "why": "",
+   "by": "Priya",
+   "at": [61, "12:00"]
+  },
+  {
+   "body": "Answer cafés within one day",
+   "why": "",
+   "by": "Priya",
+   "at": [62, "12:00"]
+  },
+  {
+   "body": "Keep one database",
+   "why": "",
+   "by": "Priya",
+   "at": [63, "12:00"]
+  },
+  {
+   "body": "Ship small changes daily",
+   "why": "",
+   "by": "Priya",
+   "at": [64, "12:00"]
+  },
+  {
+   "body": "Two people read every contract",
+   "why": "",
+   "by": "Priya",
+   "at": [65, "12:00"]
+  },
+  {
+   "body": "No tracking in emails",
+   "why": "",
+   "by": "Priya",
+   "at": [66, "12:00"]
+  },
+  {
+   "body": "Photos stay under 5 MB",
+   "why": "",
+   "by": "Priya",
+   "at": [67, "12:00"]
+  },
+  {
+   "body": "Every page works on a phone",
+   "why": "",
+   "by": "Priya",
+   "at": [68, "12:00"]
+  },
+  {
+   "body": "Cafés own their customer list",
+   "why": "",
+   "by": "Priya",
+   "at": [69, "12:00"]
+  },
+  {
+   "body": "Refund within a week",
+   "why": "",
+   "by": "Priya",
+   "at": [70, "12:00"]
+  },
+  {
+   "body": "Test on an older phone",
+   "why": "",
+   "by": "Priya",
+   "at": [71, "12:00"]
+  },
+  {
+   "body": "Write release notes in plain words",
+   "why": "",
+   "by": "Priya",
+   "at": [72, "12:00"]
+  },
+  {
+   "body": "No calls on Friday afternoon",
+   "why": "",
+   "by": "Priya",
+   "at": [73, "12:00"]
+  },
+  {
+   "body": "Ask before using a café’s photo",
+   "why": "",
+   "by": "Priya",
+   "at": [74, "12:00"]
+  },
+  {
+   "body": "One newsletter a month",
+   "why": "",
+   "by": "Priya",
+   "at": [75, "12:00"]
+  },
+  {
+   "body": "Volunteers can log in without a password",
+   "why": "",
+   "by": "Priya",
+   "at": [76, "12:00"]
+  },
+  {
+   "body": "Close quiet issues after 60 days",
+   "why": "",
+   "by": "Priya",
+   "at": [77, "12:00"]
+  },
+  {
+   "body": "Use one colour for actions",
+   "why": "",
+   "by": "Priya",
+   "at": [78, "12:00"]
+  },
+  {
+   "body": "Support stays free",
+   "why": "",
+   "by": "Priya",
+   "at": [79, "12:00"]
+  },
+  {
+   "body": "Meet partners in person first",
+   "why": "",
+   "by": "Priya",
+   "at": [80, "12:00"]
+  },
+  {
+   "body": "Keep a record of every call",
+   "why": "",
+   "by": "Priya",
+   "at": [81, "12:00"]
+  },
+  {
+   "body": "No discounts without a date",
+   "why": "",
+   "by": "Priya",
+   "at": [82, "12:00"]
+  },
+  {
+   "body": "Store data in the UK",
+   "why": "",
+   "by": "Priya",
+   "at": [83, "12:00"]
+  },
+  {
+   "body": "Back up twice a day",
+   "why": "",
+   "by": "Priya",
+   "at": [84, "12:00"]
+  },
+  {
+   "body": "Agents never post in public",
+   "why": "",
+   "by": "Priya",
+   "at": [85, "12:00"]
+  },
+  {
+   "body": "One owner for each task",
+   "why": "",
+   "by": "Priya",
+   "at": [86, "12:00"]
+  },
+  {
+   "body": "Share numbers with the whole team",
+   "why": "",
+   "by": "Priya",
+   "at": [87, "12:00"]
+  },
+  {
+   "body": "Pay suppliers within 14 days",
+   "why": "",
+   "by": "Priya",
+   "at": [88, "12:00"]
+  },
+  {
+   "body": "No logos on the home page",
+   "why": "",
+   "by": "Priya",
+   "at": [89, "12:00"]
+  },
+  {
+   "body": "Write the plan before the code",
+   "why": "",
+   "by": "Priya",
+   "at": [90, "12:00"]
+  },
+  {
+   "body": "Say sorry first, then explain",
+   "why": "",
+   "by": "Priya",
+   "at": [91, "12:00"]
+  },
+  {
+   "body": "Check spam reports on Monday",
+   "why": "",
+   "by": "Priya",
+   "at": [92, "12:00"]
+  },
+  {
+   "body": "Let cafés choose their hours",
+   "why": "",
+   "by": "Priya",
+   "at": [93, "12:00"]
+  },
+  {
+   "body": "Name rooms after the work",
+   "why": "",
+   "by": "Priya",
+   "at": [94, "12:00"]
+  },
+  {
+   "body": "Keep the sign-up to three steps",
+   "why": "",
+   "by": "Priya",
+   "at": [95, "12:00"]
+  },
+  {
+   "body": "Thank every volunteer",
+   "why": "",
+   "by": "Priya",
+   "at": [96, "12:00"]
+  }
+ ],
+ "heard": {
+  "body": "Let’s keep photos for 30 days, then delete them.",
+  "why": "",
+  "by": "Product"
+ },
+ "work": [
+  {
+   "at": [0, "08:14"],
+   "kind": "mail",
+   "name": "Jonas Weber",
+   "org": "Fieldstone Ventures",
+   "address": "jonas@fieldstone.example",
+   "subject": "December numbers",
+   "preview": "Could you send the December numbers by the 30th, as we agreed?",
+   "body": "Hi Priya,\n\nI hope you are well. Could you send the December numbers by the 30th, as we agreed? I am writing our quarterly note this week and would like to include Mendwell.\n\nActive cafés and bookings are enough.\n\nJonas",
+   "why": "You promised these by tonight. He wants them for his quarterly note.",
+   "due": "Due tonight",
+   "task": "Send Jonas the December numbers",
+   "reply": {
+    "base": "Hi Jonas,\n\nHere are the December numbers. We ended the month with 34 active cafés, up from 27, and 1,120 bookings. The full sheet is attached.\n\nHappy to talk them through next week.\n\nPriya",
+    "short": "Hi Jonas,\n\nDecember: 34 active cafés, up from 27, and 1,120 bookings. Sheet attached.\n\nPriya",
+    "warm": "Hi Jonas,\n\nI hope you had a good Christmas. Here are the December numbers, as promised. We ended the month with 34 active cafés, up from 27, and 1,120 bookings. The full sheet is attached.\n\nThank you for your patience. I would love to talk them through next week.\n\nPriya"
+   },
+   "doc": null,
+   "sent": false
+  },
+  {
+   "at": [1, "16:20"],
+   "kind": "mail",
+   "name": "Elena Costa",
+   "org": "Halden Tools",
+   "address": "elena@halden.example",
+   "subject": "NDA before Friday’s call",
+   "preview": "Just checking on the NDA. Our legal team would like a day with it.",
+   "body": "Hi Priya,\n\nJust checking on the NDA. Our legal team would like a day with it before we speak on Friday at 11.\n\nWe are keen to start the pilot in January.\n\nElena",
+   "why": "She has asked twice, and the pilot cannot start without it.",
+   "due": "Before Friday",
+   "task": "",
+   "reply": null,
+   "doc": null,
+   "sent": false
+  },
+  {
+   "at": [2, "11:40"],
+   "kind": "mail",
+   "name": "Amira Khan",
+   "org": "Leith Repair Café",
+   "address": "amira@leithrepair.example",
+   "subject": "Still cannot log in",
+   "preview": "None of our volunteers can get in since Monday morning.",
+   "body": "Hello,\n\nNone of our volunteers can get in since Monday morning. We are writing bookings on paper for now.\n\nIs there anything we can do from our side?\n\nAmira",
+   "why": "Tom’s fix went live last night, so you can close this now.",
+   "due": "Quick",
+   "task": "",
+   "reply": {
+    "base": "Hi Amira,\n\nYou should be able to log in again. We fixed the problem last night. I am sorry it took two days.\n\nIf anything still looks wrong, reply here and I will sort it out.\n\nPriya",
+    "short": "Hi Amira,\n\nLogin is fixed. Sorry for the wait. Tell me if anything still looks wrong.\n\nPriya",
+    "warm": "Hi Amira,\n\nThank you for being so patient with us. We fixed the login problem last night, so you should be able to get in again. I am sorry it got in the way of your week.\n\nIf anything still looks wrong, reply here and I will sort it out myself.\n\nPriya"
+   },
+   "doc": null,
+   "sent": false
+  },
+  {
+   "at": [2, "09:12"],
+   "kind": "mail",
+   "name": "Rowan Bell",
+   "org": "Rowan and Bell",
+   "address": "rowan@rowanbell.example",
+   "subject": "Your year-end date",
+   "preview": "Can you confirm the year end is still 31 December?",
+   "body": "Hi Priya,\n\nCan you confirm the year end is still 31 December? We need this by 9 January to file on time.\n\nRowan",
+   "why": "Not urgent. They need it by 9 January.",
+   "due": "By 9 January",
+   "task": "",
+   "reply": {
+    "base": "Hi Rowan,\n\nYes, our year end is still 31 December. Please go ahead.\n\nPriya",
+    "short": "Hi Rowan,\n\nYes, still 31 December.\n\nPriya",
+    "warm": "Hi Rowan,\n\nThank you for checking. Yes, our year end is still 31 December, so please go ahead. Have a good New Year.\n\nPriya"
+   },
+   "doc": null,
+   "sent": false
+  },
+  {
+   "at": [0, "12:00"],
+   "kind": "agreement",
+   "company": "Halden Tools",
+   "covers": "Customer data",
+   "stage": "draft",
+   "news": "Version 2, not sent yet",
+   "detail": "",
+   "due": "Before Friday",
+   "signed_on": null,
+   "doc": null,
+   "checker": null,
+   "notes": [],
+   "changes": ""
+  },
+  {
+   "at": [1, "12:00"],
+   "kind": "agreement",
+   "company": "Fieldstone Ventures",
+   "covers": "Company numbers",
+   "stage": "opened",
+   "news": "Opened twice on Tuesday",
+   "detail": "Sent on Monday, opened twice",
+   "due": "",
+   "signed_on": null,
+   "doc": null,
+   "checker": null,
+   "notes": [],
+   "changes": ""
+  },
+  {
+   "at": [0, "12:00"],
+   "kind": "agreement",
+   "company": "Northgate Libraries",
+   "covers": "Customer data",
+   "stage": "sent",
+   "news": "Sent today",
+   "detail": "Sent today, not opened yet",
+   "due": "",
+   "signed_on": null,
+   "doc": null,
+   "checker": null,
+   "notes": [],
+   "changes": ""
+  },
+  {
+   "at": [3, "12:00"],
+   "kind": "agreement",
+   "company": "Leith Repair Café",
+   "covers": "Customer data",
+   "stage": "signed",
+   "news": "Signed",
+   "detail": "",
+   "due": "",
+   "signed_on": "2026-12-14",
+   "doc": null,
+   "checker": null,
+   "notes": [],
+   "changes": ""
+  },
+  {
+   "at": [3, "12:00"],
+   "kind": "agreement",
+   "company": "Southside Fixers",
+   "covers": "Customer data",
+   "stage": "signed",
+   "news": "Signed",
+   "detail": "",
+   "due": "",
+   "signed_on": "2026-12-11",
+   "doc": null,
+   "checker": null,
+   "notes": [],
+   "changes": ""
+  },
+  {
+   "at": [3, "12:00"],
+   "kind": "agreement",
+   "company": "Kite Parts",
+   "covers": "Supply prices",
+   "stage": "signed",
+   "news": "Signed",
+   "detail": "",
+   "due": "",
+   "signed_on": "2026-12-02",
+   "doc": null,
+   "checker": null,
+   "notes": [],
+   "changes": ""
+  },
+  {
+   "at": [3, "12:00"],
+   "kind": "agreement",
+   "company": "Arden Print",
+   "covers": "Design files",
+   "stage": "signed",
+   "news": "Signed",
+   "detail": "",
+   "due": "",
+   "signed_on": "2026-11-19",
+   "doc": null,
+   "checker": null,
+   "notes": [],
+   "changes": ""
+  },
+  {
+   "at": [3, "12:00"],
+   "kind": "agreement",
+   "company": "Rowan and Bell",
+   "covers": "Accounts",
+   "stage": "signed",
+   "news": "Signed",
+   "detail": "",
+   "due": "",
+   "signed_on": "2026-11-03",
+   "doc": null,
+   "checker": null,
+   "notes": [],
+   "changes": ""
+  },
+  {
+   "at": [3, "12:00"],
+   "kind": "agreement",
+   "company": "Studio Ostend",
+   "covers": "Design files",
+   "stage": "signed",
+   "news": "Signed",
+   "detail": "",
+   "due": "",
+   "signed_on": "2026-10-21",
+   "doc": null,
+   "checker": null,
+   "notes": [],
+   "changes": ""
+  },
+  {
+   "at": [0, "09:50"],
+   "kind": "review",
+   "title": "Reminder emails",
+   "by": "claude",
+   "about": "Everyone with a booking gets an email the day before. It shows the time, the address and a button to cancel.",
+   "touches": ["Emails", "Bookings"],
+   "leaves_alone": [
+    "Payments",
+    "Login",
+    "Customer data"
+   ],
+   "claims": [
+    {
+     "claim": "It sends one email the day before",
+     "test": "Ran 24 bookings through it",
+     "proven": true
+    },
+    {
+     "claim": "It works on phones",
+     "test": "Took pictures on three screen sizes",
+     "proven": true
+    },
+    {
+     "claim": "It does not touch payments",
+     "test": "Read every changed line, none in payments",
+     "proven": true
+    },
+    {
+     "claim": "Nobody gets two reminders",
+     "test": "One person with two bookings got two emails",
+     "proven": false
+    }
+   ],
+   "checks": [
+    {
+     "title": "No keys exposed",
+     "detail": "Looked in code and history"
+    },
+    {
+     "title": "People see only their own bookings",
+     "detail": "Tried as three different users"
+    },
+    {
+     "title": "One click to undo",
+     "detail": "Kept ready for 7 days"
+    }
+   ],
+   "state": "open"
+  },
+  {
+   "at": [0, "09:12"],
+   "kind": "conflict",
+   "agent": "chatgpt",
+   "decision": "Charge by café, not by person",
+   "why": "So volunteers are free to join",
+   "decided_on": "2026-12-09",
+   "problem": "£4 for each person, each month",
+   "problem_from": "Copied from a competitor’s page",
+   "said": "Its new pricing page says",
+   "source": "pricing page",
+   "state": "open"
+  },
+  {
+   "at": [29, "07:00"],
+   "kind": "point",
+   "on": "2026-12-01",
+   "value": 27
+  },
+  {
+   "at": [22, "07:00"],
+   "kind": "point",
+   "on": "2026-12-08",
+   "value": 28
+  },
+  {
+   "at": [15, "07:00"],
+   "kind": "point",
+   "on": "2026-12-15",
+   "value": 30
+  },
+  {
+   "at": [8, "07:00"],
+   "kind": "point",
+   "on": "2026-12-22",
+   "value": 32
+  },
+  {
+   "at": [0, "07:00"],
+   "kind": "point",
+   "on": "2026-12-30",
+   "value": 34
+  },
+  {
+   "at": [0, "07:00"],
+   "kind": "blocker",
+   "title": "Three cafés stopped at sign-up.",
+   "detail": "All three stopped at the page that asks for opening hours."
+  },
+  {
+   "at": [0, "07:00"],
+   "kind": "blocker",
+   "title": "Booking emails land in spam.",
+   "detail": "Two cafés thought nobody had booked."
+  },
+  {
+   "at": [0, "07:00"],
+   "kind": "blocker",
+   "title": "Nobody asked for introductions.",
+   "detail": "Your last four cafés came from one."
+  },
+  {
+   "at": [0, "07:00"],
+   "kind": "move",
+   "title": "Write to the three cafés that stopped at sign-up",
+   "why": "Emails are drafted. Each one offers to fill in the hours for them.",
+   "agent": "claude",
+   "approved": false,
+   "news": "Claude is sending the first two"
+  },
+  {
+   "at": [0, "07:00"],
+   "kind": "move",
+   "title": "Ask Leith Repair Café to introduce two others",
+   "why": "The note is written. Ines knows them best, so she should send it.",
+   "agent": "chatgpt",
+   "approved": false,
+   "news": "Waiting for Ines to send it"
+  },
+  {
+   "at": [0, "07:00"],
+   "kind": "move",
+   "title": "Fix the emails that land in spam",
+   "why": "A small change to your email settings, about an hour of agent time.",
+   "agent": "claude",
+   "approved": false,
+   "news": "Claude has started"
+  },
+  {
+   "at": [0, "07:00"],
+   "kind": "parked",
+   "title": "Slack import"
+  },
+  {
+   "at": [0, "07:00"],
+   "kind": "parked",
+   "title": "A native phone app"
+  },
+  {
+   "at": [0, "07:00"],
+   "kind": "parked",
+   "title": "Partner discounts"
+  },
+  {
+   "at": [28, "10:00"],
+   "kind": "contact",
+   "name": "Café lead 1",
+   "org": "",
+   "group": "Café leads",
+   "stage": "accepted",
+   "on": "2026-12-02",
+   "accepted_on": "2026-12-05",
+   "note_ready": true
+  },
+  {
+   "at": [28, "10:00"],
+   "kind": "contact",
+   "name": "Café lead 2",
+   "org": "",
+   "group": "Café leads",
+   "stage": "accepted",
+   "on": "2026-12-02",
+   "accepted_on": "2026-12-05",
+   "note_ready": true
+  },
+  {
+   "at": [28, "10:00"],
+   "kind": "contact",
+   "name": "Café lead 3",
+   "org": "",
+   "group": "Café leads",
+   "stage": "accepted",
+   "on": "2026-12-02",
+   "accepted_on": "2026-12-09",
+   "note_ready": true
+  },
+  {
+   "at": [28, "10:00"],
+   "kind": "contact",
+   "name": "Café lead 4",
+   "org": "",
+   "group": "Café leads",
+   "stage": "accepted",
+   "on": "2026-12-02",
+   "accepted_on": "2026-12-09",
+   "note_ready": true
+  },
+  {
+   "at": [25, "10:00"],
+   "kind": "contact",
+   "name": "Café lead 5",
+   "org": "",
+   "group": "Café leads",
+   "stage": "accepted",
+   "on": "2026-12-05",
+   "accepted_on": "2026-12-12",
+   "note_ready": true
+  },
+  {
+   "at": [25, "10:00"],
+   "kind": "contact",
+   "name": "Café lead 6",
+   "org": "",
+   "group": "Café leads",
+   "stage": "accepted",
+   "on": "2026-12-05",
+   "accepted_on": "2026-12-12",
+   "note_ready": true
+  },
+  {
+   "at": [25, "10:00"],
+   "kind": "contact",
+   "name": "Café lead 7",
+   "org": "",
+   "group": "Café leads",
+   "stage": "accepted",
+   "on": "2026-12-05",
+   "accepted_on": "2026-12-12",
+   "note_ready": true
+  },
+  {
+   "at": [25, "10:00"],
+   "kind": "contact",
+   "name": "Café lead 8",
+   "org": "",
+   "group": "Café leads",
+   "stage": "accepted",
+   "on": "2026-12-05",
+   "accepted_on": "2026-12-16",
+   "note_ready": true
+  },
+  {
+   "at": [25, "10:00"],
+   "kind": "contact",
+   "name": "Café lead 9",
+   "org": "",
+   "group": "Café leads",
+   "stage": "accepted",
+   "on": "2026-12-05",
+   "accepted_on": "2026-12-16",
+   "note_ready": true
+  },
+  {
+   "at": [21, "10:00"],
+   "kind": "contact",
+   "name": "Café lead 10",
+   "org": "",
+   "group": "Café leads",
+   "stage": "accepted",
+   "on": "2026-12-09",
+   "accepted_on": "2026-12-19",
+   "note_ready": true
+  },
+  {
+   "at": [21, "10:00"],
+   "kind": "contact",
+   "name": "Café lead 11",
+   "org": "",
+   "group": "Café leads",
+   "stage": "accepted",
+   "on": "2026-12-09",
+   "accepted_on": "2026-12-19",
+   "note_ready": true
+  },
+  {
+   "at": [21, "10:00"],
+   "kind": "contact",
+   "name": "Café lead 12",
+   "org": "",
+   "group": "Café leads",
+   "stage": "sent",
+   "on": "2026-12-09",
+   "accepted_on": null,
+   "note_ready": true
+  },
+  {
+   "at": [21, "10:00"],
+   "kind": "contact",
+   "name": "Café lead 13",
+   "org": "",
+   "group": "Café leads",
+   "stage": "sent",
+   "on": "2026-12-09",
+   "accepted_on": null,
+   "note_ready": true
+  },
+  {
+   "at": [21, "10:00"],
+   "kind": "contact",
+   "name": "Café lead 14",
+   "org": "",
+   "group": "Café leads",
+   "stage": "sent",
+   "on": "2026-12-09",
+   "accepted_on": null,
+   "note_ready": true
+  },
+  {
+   "at": [21, "10:00"],
+   "kind": "contact",
+   "name": "Café lead 15",
+   "org": "",
+   "group": "Café leads",
+   "stage": "sent",
+   "on": "2026-12-09",
+   "accepted_on": null,
+   "note_ready": true
+  },
+  {
+   "at": [18, "10:00"],
+   "kind": "contact",
+   "name": "Café lead 16",
+   "org": "",
+   "group": "Café leads",
+   "stage": "sent",
+   "on": "2026-12-12",
+   "accepted_on": null,
+   "note_ready": true
+  },
+  {
+   "at": [18, "10:00"],
+   "kind": "contact",
+   "name": "Café lead 17",
+   "org": "",
+   "group": "Café leads",
+   "stage": "sent",
+   "on": "2026-12-12",
+   "accepted_on": null,
+   "note_ready": true
+  },
+  {
+   "at": [18, "10:00"],
+   "kind": "contact",
+   "name": "Café lead 18",
+   "org": "",
+   "group": "Café leads",
+   "stage": "sent",
+   "on": "2026-12-12",
+   "accepted_on": null,
+   "note_ready": true
+  },
+  {
+   "at": [18, "10:00"],
+   "kind": "contact",
+   "name": "Café lead 19",
+   "org": "",
+   "group": "Café leads",
+   "stage": "sent",
+   "on": "2026-12-12",
+   "accepted_on": null,
+   "note_ready": true
+  },
+  {
+   "at": [18, "10:00"],
+   "kind": "contact",
+   "name": "Funder 20",
+   "org": "",
+   "group": "Funders",
+   "stage": "sent",
+   "on": "2026-12-12",
+   "accepted_on": null,
+   "note_ready": true
+  },
+  {
+   "at": [14, "10:00"],
+   "kind": "contact",
+   "name": "Café lead 21",
+   "org": "",
+   "group": "Café leads",
+   "stage": "accepted",
+   "on": "2026-12-16",
+   "accepted_on": "2026-12-23",
+   "note_ready": true
+  },
+  {
+   "at": [14, "10:00"],
+   "kind": "contact",
+   "name": "Funder 22",
+   "org": "",
+   "group": "Funders",
+   "stage": "accepted",
+   "on": "2026-12-16",
+   "accepted_on": "2026-12-23",
+   "note_ready": true
+  },
+  {
+   "at": [14, "10:00"],
+   "kind": "contact",
+   "name": "Funder 23",
+   "org": "",
+   "group": "Funders",
+   "stage": "accepted",
+   "on": "2026-12-16",
+   "accepted_on": "2026-12-23",
+   "note_ready": true
+  },
+  {
+   "at": [14, "10:00"],
+   "kind": "contact",
+   "name": "Funder 24",
+   "org": "",
+   "group": "Funders",
+   "stage": "accepted",
+   "on": "2026-12-16",
+   "accepted_on": "2026-12-26",
+   "note_ready": true
+  },
+  {
+   "at": [14, "10:00"],
+   "kind": "contact",
+   "name": "Supplier 25",
+   "org": "",
+   "group": "Suppliers",
+   "stage": "accepted",
+   "on": "2026-12-16",
+   "accepted_on": "2026-12-30",
+   "note_ready": true
+  },
+  {
+   "at": [14, "10:00"],
+   "kind": "contact",
+   "name": "Supplier 26",
+   "org": "",
+   "group": "Suppliers",
+   "stage": "accepted",
+   "on": "2026-12-16",
+   "accepted_on": "2026-12-30",
+   "note_ready": true
+  },
+  {
+   "at": [11, "10:00"],
+   "kind": "contact",
+   "name": "Funder 27",
+   "org": "",
+   "group": "Funders",
+   "stage": "sent",
+   "on": "2026-12-19",
+   "accepted_on": null,
+   "note_ready": true
+  },
+  {
+   "at": [11, "10:00"],
+   "kind": "contact",
+   "name": "Funder 28",
+   "org": "",
+   "group": "Funders",
+   "stage": "sent",
+   "on": "2026-12-19",
+   "accepted_on": null,
+   "note_ready": true
+  },
+  {
+   "at": [11, "10:00"],
+   "kind": "contact",
+   "name": "Funder 29",
+   "org": "",
+   "group": "Funders",
+   "stage": "sent",
+   "on": "2026-12-19",
+   "accepted_on": null,
+   "note_ready": true
+  },
+  {
+   "at": [11, "10:00"],
+   "kind": "contact",
+   "name": "Funder 30",
+   "org": "",
+   "group": "Funders",
+   "stage": "sent",
+   "on": "2026-12-19",
+   "accepted_on": null,
+   "note_ready": true
+  },
+  {
+   "at": [11, "10:00"],
+   "kind": "contact",
+   "name": "Funder 31",
+   "org": "",
+   "group": "Funders",
+   "stage": "sent",
+   "on": "2026-12-19",
+   "accepted_on": null,
+   "note_ready": true
+  },
+  {
+   "at": [7, "10:00"],
+   "kind": "contact",
+   "name": "Funder 32",
+   "org": "",
+   "group": "Funders",
+   "stage": "sent",
+   "on": "2026-12-23",
+   "accepted_on": null,
+   "note_ready": true
+  },
+  {
+   "at": [7, "10:00"],
+   "kind": "contact",
+   "name": "Funder 33",
+   "org": "",
+   "group": "Funders",
+   "stage": "sent",
+   "on": "2026-12-23",
+   "accepted_on": null,
+   "note_ready": true
+  },
+  {
+   "at": [7, "10:00"],
+   "kind": "contact",
+   "name": "Funder 34",
+   "org": "",
+   "group": "Funders",
+   "stage": "sent",
+   "on": "2026-12-23",
+   "accepted_on": null,
+   "note_ready": true
+  },
+  {
+   "at": [7, "10:00"],
+   "kind": "contact",
+   "name": "Supplier 35",
+   "org": "",
+   "group": "Suppliers",
+   "stage": "sent",
+   "on": "2026-12-23",
+   "accepted_on": null,
+   "note_ready": true
+  },
+  {
+   "at": [7, "10:00"],
+   "kind": "contact",
+   "name": "Supplier 36",
+   "org": "",
+   "group": "Suppliers",
+   "stage": "sent",
+   "on": "2026-12-23",
+   "accepted_on": null,
+   "note_ready": true
+  },
+  {
+   "at": [4, "10:00"],
+   "kind": "contact",
+   "name": "Supplier 37",
+   "org": "",
+   "group": "Suppliers",
+   "stage": "sent",
+   "on": "2026-12-26",
+   "accepted_on": null,
+   "note_ready": true
+  },
+  {
+   "at": [4, "10:00"],
+   "kind": "contact",
+   "name": "Supplier 38",
+   "org": "",
+   "group": "Suppliers",
+   "stage": "sent",
+   "on": "2026-12-26",
+   "accepted_on": null,
+   "note_ready": true
+  },
+  {
+   "at": [0, "10:00"],
+   "kind": "contact",
+   "name": "Supplier 39",
+   "org": "",
+   "group": "Suppliers",
+   "stage": "sent",
+   "on": "2026-12-30",
+   "accepted_on": null,
+   "note_ready": true
+  },
+  {
+   "at": [0, "10:00"],
+   "kind": "contact",
+   "name": "Supplier 40",
+   "org": "",
+   "group": "Suppliers",
+   "stage": "sent",
+   "on": "2026-12-30",
+   "accepted_on": null,
+   "note_ready": true
+  },
+  {
+   "at": [0, "10:00"],
+   "kind": "contact",
+   "name": "Supplier 41",
+   "org": "",
+   "group": "Suppliers",
+   "stage": "sent",
+   "on": "2026-12-30",
+   "accepted_on": null,
+   "note_ready": true
+  },
+  {
+   "at": [0, "10:00"],
+   "kind": "contact",
+   "name": "Supplier 42",
+   "org": "",
+   "group": "Suppliers",
+   "stage": "sent",
+   "on": "2026-12-30",
+   "accepted_on": null,
+   "note_ready": true
+  },
+  {
+   "at": [1, "10:00"],
+   "kind": "contact",
+   "name": "Priya Nair",
+   "org": "Tool Library Leeds",
+   "group": "Café leads",
+   "stage": "planned",
+   "on": "2026-12-30",
+   "accepted_on": null,
+   "note_ready": true
+  },
+  {
+   "at": [1, "10:00"],
+   "kind": "contact",
+   "name": "Owen Pryce",
+   "org": "Repair Cymru",
+   "group": "Café leads",
+   "stage": "planned",
+   "on": "2026-12-30",
+   "accepted_on": null,
+   "note_ready": true
+  },
+  {
+   "at": [1, "10:00"],
+   "kind": "contact",
+   "name": "Sofia Marin",
+   "org": "Circular Fund",
+   "group": "Café leads",
+   "stage": "planned",
+   "on": "2026-12-31",
+   "accepted_on": null,
+   "note_ready": true
+  },
+  {
+   "at": [1, "10:00"],
+   "kind": "contact",
+   "name": "Dan Whitlock",
+   "org": "Fixers Network",
+   "group": "Café leads",
+   "stage": "planned",
+   "on": "2027-01-01",
+   "accepted_on": null,
+   "note_ready": false
+  },
+  {
+   "at": [1, "10:00"],
+   "kind": "contact",
+   "name": "Rhea Sandhu",
+   "org": "Mend Collective",
+   "group": "Café leads",
+   "stage": "planned",
+   "on": "2027-01-04",
+   "accepted_on": null,
+   "note_ready": true
+  },
+  {
+   "at": [1, "10:00"],
+   "kind": "contact",
+   "name": "Joel Farr",
+   "org": "Second Life Fund",
+   "group": "Café leads",
+   "stage": "planned",
+   "on": "2027-01-04",
+   "accepted_on": null,
+   "note_ready": true
+  },
+  {
+   "at": [1, "10:00"],
+   "kind": "contact",
+   "name": "Mina Okafor",
+   "org": "Parts Direct",
+   "group": "Café leads",
+   "stage": "planned",
+   "on": "2027-01-05",
+   "accepted_on": null,
+   "note_ready": true
+  },
+  {
+   "at": [1, "10:00"],
+   "kind": "contact",
+   "name": "Ewan Tait",
+   "org": "Highland Repair",
+   "group": "Café leads",
+   "stage": "planned",
+   "on": "2027-01-05",
+   "accepted_on": null,
+   "note_ready": true
+  }
+ ],
+ "tip": {
+  "person": "ines",
+  "short": "Ask Ines",
+  "text": "ask Ines to review photo upload. She wrote the page it changes.",
+  "button": "Ask Ines",
+  "task": "Pick a reviewer for photo upload",
+  "why": "Tom cannot approve his own change",
+  "message": "Could you review photo upload? You wrote the page it changes."
+ },
+ "items": [
+  {
+   "number": 101,
+   "kind": "change",
+   "title": "Small improvement 1",
+   "author": "Tom",
+   "state": "merged",
+   "waits_for": "",
+   "created": [30, "09:00"],
+   "closed": [29, "10:00"]
+  },
+  {
+   "number": 102,
+   "kind": "change",
+   "title": "Small improvement 2",
+   "author": "Ines",
+   "state": "merged",
+   "waits_for": "",
+   "created": [30, "09:00"],
+   "closed": [29, "11:00"]
+  },
+  {
+   "number": 103,
+   "kind": "change",
+   "title": "Small improvement 3",
+   "author": "Tom",
+   "state": "merged",
+   "waits_for": "",
+   "created": [29, "09:00"],
+   "closed": [28, "10:00"]
+  },
+  {
+   "number": 104,
+   "kind": "change",
+   "title": "Small improvement 4",
+   "author": "Ines",
+   "state": "merged",
+   "waits_for": "",
+   "created": [29, "09:00"],
+   "closed": [28, "11:00"]
+  },
+  {
+   "number": 105,
+   "kind": "change",
+   "title": "Small improvement 5",
+   "author": "Claude",
+   "state": "merged",
+   "waits_for": "",
+   "created": [29, "09:00"],
+   "closed": [28, "12:00"]
+  },
+  {
+   "number": 106,
+   "kind": "change",
+   "title": "Small improvement 6",
+   "author": "Tom",
+   "state": "merged",
+   "waits_for": "",
+   "created": [29, "09:00"],
+   "closed": [28, "13:00"]
+  },
+  {
+   "number": 107,
+   "kind": "change",
+   "title": "Small improvement 7",
+   "author": "Tom",
+   "state": "merged",
+   "waits_for": "",
+   "created": [28, "09:00"],
+   "closed": [27, "10:00"]
+  },
+  {
+   "number": 108,
+   "kind": "change",
+   "title": "Small improvement 8",
+   "author": "Ines",
+   "state": "merged",
+   "waits_for": "",
+   "created": [28, "09:00"],
+   "closed": [27, "11:00"]
+  },
+  {
+   "number": 109,
+   "kind": "change",
+   "title": "Small improvement 9",
+   "author": "Claude",
+   "state": "merged",
+   "waits_for": "",
+   "created": [28, "09:00"],
+   "closed": [27, "12:00"]
+  },
+  {
+   "number": 110,
+   "kind": "change",
+   "title": "Small improvement 10",
+   "author": "Tom",
+   "state": "merged",
+   "waits_for": "",
+   "created": [27, "09:00"],
+   "closed": [26, "10:00"]
+  },
+  {
+   "number": 111,
+   "kind": "change",
+   "title": "Small improvement 11",
+   "author": "Ines",
+   "state": "merged",
+   "waits_for": "",
+   "created": [27, "09:00"],
+   "closed": [26, "11:00"]
+  },
+  {
+   "number": 112,
+   "kind": "change",
+   "title": "Small improvement 12",
+   "author": "Claude",
+   "state": "merged",
+   "waits_for": "",
+   "created": [27, "09:00"],
+   "closed": [26, "12:00"]
+  },
+  {
+   "number": 113,
+   "kind": "change",
+   "title": "Small improvement 13",
+   "author": "Tom",
+   "state": "merged",
+   "waits_for": "",
+   "created": [24, "09:00"],
+   "closed": [23, "10:00"]
+  },
+  {
+   "number": 114,
+   "kind": "change",
+   "title": "Small improvement 14",
+   "author": "Ines",
+   "state": "merged",
+   "waits_for": "",
+   "created": [24, "09:00"],
+   "closed": [23, "11:00"]
+  },
+  {
+   "number": 115,
+   "kind": "change",
+   "title": "Small improvement 15",
+   "author": "Tom",
+   "state": "merged",
+   "waits_for": "",
+   "created": [23, "09:00"],
+   "closed": [22, "10:00"]
+  },
+  {
+   "number": 116,
+   "kind": "change",
+   "title": "Small improvement 16",
+   "author": "Ines",
+   "state": "merged",
+   "waits_for": "",
+   "created": [23, "09:00"],
+   "closed": [22, "11:00"]
+  },
+  {
+   "number": 117,
+   "kind": "change",
+   "title": "Small improvement 17",
+   "author": "Claude",
+   "state": "merged",
+   "waits_for": "",
+   "created": [23, "09:00"],
+   "closed": [22, "12:00"]
+  },
+  {
+   "number": 118,
+   "kind": "change",
+   "title": "Small improvement 18",
+   "author": "Tom",
+   "state": "merged",
+   "waits_for": "",
+   "created": [23, "09:00"],
+   "closed": [22, "13:00"]
+  },
+  {
+   "number": 119,
+   "kind": "change",
+   "title": "Small improvement 19",
+   "author": "Tom",
+   "state": "merged",
+   "waits_for": "",
+   "created": [22, "09:00"],
+   "closed": [21, "10:00"]
+  },
+  {
+   "number": 120,
+   "kind": "change",
+   "title": "Small improvement 20",
+   "author": "Tom",
+   "state": "merged",
+   "waits_for": "",
+   "created": [21, "09:00"],
+   "closed": [20, "10:00"]
+  },
+  {
+   "number": 121,
+   "kind": "change",
+   "title": "Small improvement 21",
+   "author": "Ines",
+   "state": "merged",
+   "waits_for": "",
+   "created": [21, "09:00"],
+   "closed": [20, "11:00"]
+  },
+  {
+   "number": 122,
+   "kind": "change",
+   "title": "Small improvement 22",
+   "author": "Claude",
+   "state": "merged",
+   "waits_for": "",
+   "created": [21, "09:00"],
+   "closed": [20, "12:00"]
+  },
+  {
+   "number": 123,
+   "kind": "change",
+   "title": "Small improvement 23",
+   "author": "Tom",
+   "state": "merged",
+   "waits_for": "",
+   "created": [20, "09:00"],
+   "closed": [19, "10:00"]
+  },
+  {
+   "number": 124,
+   "kind": "change",
+   "title": "Small improvement 24",
+   "author": "Ines",
+   "state": "merged",
+   "waits_for": "",
+   "created": [20, "09:00"],
+   "closed": [19, "11:00"]
+  },
+  {
+   "number": 125,
+   "kind": "change",
+   "title": "Small improvement 25",
+   "author": "Tom",
+   "state": "merged",
+   "waits_for": "",
+   "created": [17, "09:00"],
+   "closed": [16, "10:00"]
+  },
+  {
+   "number": 126,
+   "kind": "change",
+   "title": "Small improvement 26",
+   "author": "Ines",
+   "state": "merged",
+   "waits_for": "",
+   "created": [17, "09:00"],
+   "closed": [16, "11:00"]
+  },
+  {
+   "number": 127,
+   "kind": "change",
+   "title": "Small improvement 27",
+   "author": "Claude",
+   "state": "merged",
+   "waits_for": "",
+   "created": [17, "09:00"],
+   "closed": [16, "12:00"]
+  },
+  {
+   "number": 128,
+   "kind": "change",
+   "title": "Small improvement 28",
+   "author": "Tom",
+   "state": "merged",
+   "waits_for": "",
+   "created": [16, "09:00"],
+   "closed": [15, "10:00"]
+  },
+  {
+   "number": 129,
+   "kind": "change",
+   "title": "Small improvement 29",
+   "author": "Tom",
+   "state": "merged",
+   "waits_for": "",
+   "created": [15, "09:00"],
+   "closed": [14, "10:00"]
+  },
+  {
+   "number": 130,
+   "kind": "change",
+   "title": "Small improvement 30",
+   "author": "Ines",
+   "state": "merged",
+   "waits_for": "",
+   "created": [15, "09:00"],
+   "closed": [14, "11:00"]
+  },
+  {
+   "number": 131,
+   "kind": "change",
+   "title": "Small improvement 31",
+   "author": "Tom",
+   "state": "merged",
+   "waits_for": "",
+   "created": [14, "09:00"],
+   "closed": [13, "10:00"]
+  },
+  {
+   "number": 132,
+   "kind": "change",
+   "title": "Small improvement 32",
+   "author": "Ines",
+   "state": "merged",
+   "waits_for": "",
+   "created": [14, "09:00"],
+   "closed": [13, "11:00"]
+  },
+  {
+   "number": 133,
+   "kind": "change",
+   "title": "Small improvement 33",
+   "author": "Claude",
+   "state": "merged",
+   "waits_for": "",
+   "created": [14, "09:00"],
+   "closed": [13, "12:00"]
+  },
+  {
+   "number": 134,
+   "kind": "change",
+   "title": "Small improvement 34",
+   "author": "Tom",
+   "state": "merged",
+   "waits_for": "",
+   "created": [14, "09:00"],
+   "closed": [13, "13:00"]
+  },
+  {
+   "number": 135,
+   "kind": "change",
+   "title": "Small improvement 35",
+   "author": "Tom",
+   "state": "merged",
+   "waits_for": "",
+   "created": [13, "09:00"],
+   "closed": [12, "10:00"]
+  },
+  {
+   "number": 136,
+   "kind": "change",
+   "title": "Small improvement 36",
+   "author": "Ines",
+   "state": "merged",
+   "waits_for": "",
+   "created": [13, "09:00"],
+   "closed": [12, "11:00"]
+  },
+  {
+   "number": 137,
+   "kind": "change",
+   "title": "Small improvement 37",
+   "author": "Claude",
+   "state": "merged",
+   "waits_for": "",
+   "created": [13, "09:00"],
+   "closed": [12, "12:00"]
+  },
+  {
+   "number": 138,
+   "kind": "change",
+   "title": "Small improvement 38",
+   "author": "Tom",
+   "state": "merged",
+   "waits_for": "",
+   "created": [11, "09:00"],
+   "closed": [10, "10:00"]
+  },
+  {
+   "number": 139,
+   "kind": "change",
+   "title": "Small improvement 39",
+   "author": "Tom",
+   "state": "merged",
+   "waits_for": "",
+   "created": [10, "09:00"],
+   "closed": [9, "10:00"]
+  },
+  {
+   "number": 140,
+   "kind": "change",
+   "title": "Small improvement 40",
+   "author": "Ines",
+   "state": "merged",
+   "waits_for": "",
+   "created": [10, "09:00"],
+   "closed": [9, "11:00"]
+  },
+  {
+   "number": 141,
+   "kind": "change",
+   "title": "Small improvement 41",
+   "author": "Claude",
+   "state": "merged",
+   "waits_for": "",
+   "created": [10, "09:00"],
+   "closed": [9, "12:00"]
+  },
+  {
+   "number": 142,
+   "kind": "change",
+   "title": "Small improvement 42",
+   "author": "Tom",
+   "state": "merged",
+   "waits_for": "",
+   "created": [9, "09:00"],
+   "closed": [8, "10:00"]
+  },
+  {
+   "number": 143,
+   "kind": "change",
+   "title": "Small improvement 43",
+   "author": "Ines",
+   "state": "merged",
+   "waits_for": "",
+   "created": [9, "09:00"],
+   "closed": [8, "11:00"]
+  },
+  {
+   "number": 144,
+   "kind": "change",
+   "title": "Small improvement 44",
+   "author": "Tom",
+   "state": "merged",
+   "waits_for": "",
+   "created": [8, "09:00"],
+   "closed": [7, "10:00"]
+  },
+  {
+   "number": 145,
+   "kind": "change",
+   "title": "Small improvement 45",
+   "author": "Tom",
+   "state": "merged",
+   "waits_for": "",
+   "created": [7, "09:00"],
+   "closed": [6, "10:00"]
+  },
+  {
+   "number": 146,
+   "kind": "change",
+   "title": "Small improvement 46",
+   "author": "Ines",
+   "state": "merged",
+   "waits_for": "",
+   "created": [7, "09:00"],
+   "closed": [6, "11:00"]
+  },
+  {
+   "number": 147,
+   "kind": "change",
+   "title": "Small improvement 47",
+   "author": "Claude",
+   "state": "merged",
+   "waits_for": "",
+   "created": [7, "09:00"],
+   "closed": [6, "12:00"]
+  },
+  {
+   "number": 148,
+   "kind": "change",
+   "title": "Small improvement 48",
+   "author": "Tom",
+   "state": "merged",
+   "waits_for": "",
+   "created": [6, "09:00"],
+   "closed": [5, "10:00"]
+  },
+  {
+   "number": 149,
+   "kind": "change",
+   "title": "Small improvement 49",
+   "author": "Tom",
+   "state": "merged",
+   "waits_for": "",
+   "created": [4, "09:00"],
+   "closed": [3, "10:00"]
+  },
+  {
+   "number": 150,
+   "kind": "change",
+   "title": "Small improvement 50",
+   "author": "Tom",
+   "state": "merged",
+   "waits_for": "",
+   "created": [3, "09:00"],
+   "closed": [2, "10:00"]
+  },
+  {
+   "number": 151,
+   "kind": "change",
+   "title": "Small improvement 51",
+   "author": "Ines",
+   "state": "merged",
+   "waits_for": "",
+   "created": [3, "09:00"],
+   "closed": [2, "11:00"]
+  },
+  {
+   "number": 152,
+   "kind": "change",
+   "title": "Small improvement 52",
+   "author": "Claude",
+   "state": "merged",
+   "waits_for": "",
+   "created": [3, "09:00"],
+   "closed": [2, "12:00"]
+  },
+  {
+   "number": 153,
+   "kind": "change",
+   "title": "Small improvement 53",
+   "author": "Tom",
+   "state": "merged",
+   "waits_for": "",
+   "created": [3, "09:00"],
+   "closed": [2, "13:00"]
+  },
+  {
+   "number": 154,
+   "kind": "change",
+   "title": "Small improvement 54",
+   "author": "Ines",
+   "state": "merged",
+   "waits_for": "",
+   "created": [3, "09:00"],
+   "closed": [2, "14:00"]
+  },
+  {
+   "number": 155,
+   "kind": "change",
+   "title": "Fix login for café accounts",
+   "author": "Tom",
+   "state": "merged",
+   "waits_for": "",
+   "created": [2, "09:00"],
+   "closed": [1, "19:30"]
+  },
+  {
+   "number": 156,
+   "kind": "change",
+   "title": "Small improvement 56",
+   "author": "Ines",
+   "state": "merged",
+   "waits_for": "",
+   "created": [2, "09:00"],
+   "closed": [1, "11:00"]
+  },
+  {
+   "number": 157,
+   "kind": "change",
+   "title": "Small improvement 57",
+   "author": "Claude",
+   "state": "merged",
+   "waits_for": "",
+   "created": [2, "09:00"],
+   "closed": [1, "12:00"]
+  },
+  {
+   "number": 158,
+   "kind": "change",
+   "title": "Small improvement 58",
+   "author": "Tom",
+   "state": "merged",
+   "waits_for": "",
+   "created": [2, "09:00"],
+   "closed": [1, "13:00"]
+  },
+  {
+   "number": 159,
+   "kind": "change",
+   "title": "Small improvement 59",
+   "author": "Ines",
+   "state": "merged",
+   "waits_for": "",
+   "created": [2, "09:00"],
+   "closed": [1, "14:00"]
+  },
+  {
+   "number": 160,
+   "kind": "change",
+   "title": "Small improvement 60",
+   "author": "Claude",
+   "state": "merged",
+   "waits_for": "",
+   "created": [2, "09:00"],
+   "closed": [1, "15:00"]
+  },
+  {
+   "number": 161,
+   "kind": "change",
+   "title": "Small improvement 61",
+   "author": "Tom",
+   "state": "merged",
+   "waits_for": "",
+   "created": [1, "09:00"],
+   "closed": [0, "10:00"]
+  },
+  {
+   "number": 162,
+   "kind": "change",
+   "title": "Small improvement 62",
+   "author": "Ines",
+   "state": "merged",
+   "waits_for": "",
+   "created": [1, "09:00"],
+   "closed": [0, "11:00"]
+  },
+  {
+   "number": 163,
+   "kind": "change",
+   "title": "Send a photo before booking",
+   "author": "Tom",
+   "state": "open",
+   "waits_for": "Needs a reviewer",
+   "created": [1, "15:00"],
+   "closed": null,
+   "checks": "tests passed"
+  },
+  {
+   "number": 164,
+   "kind": "change",
+   "title": "Faster café search",
+   "author": "Tom",
+   "state": "open",
+   "waits_for": "Needs a reviewer",
+   "created": [1, "14:00"],
+   "closed": null,
+   "checks": "tests passed"
+  },
+  {
+   "number": 165,
+   "kind": "change",
+   "title": "Reminder emails",
+   "author": "Claude",
+   "state": "open",
+   "waits_for": "Tests running",
+   "created": [1, "13:00"],
+   "closed": null
+  },
+  {
+   "number": 166,
+   "kind": "change",
+   "title": "Volunteer rota",
+   "author": "Ines",
+   "state": "open",
+   "waits_for": "Changes asked for",
+   "created": [1, "12:00"],
+   "closed": null
+  },
+  {
+   "number": 167,
+   "kind": "change",
+   "title": "Update login library",
+   "author": "Claude",
+   "state": "open",
+   "waits_for": "Ready to merge",
+   "created": [1, "11:00"],
+   "closed": null
+  },
+  {
+   "number": 168,
+   "kind": "issue",
+   "title": "Booking emails land in spam",
+   "author": "Amira",
+   "state": "open",
+   "waits_for": "Nobody has it yet",
+   "created": [0, "08:30"],
+   "closed": null
+  },
+  {
+   "number": 169,
+   "kind": "issue",
+   "title": "Photos rotate on older phones",
+   "author": "Leo",
+   "state": "open",
+   "waits_for": "Tom is on it",
+   "created": [1, "10:00"],
+   "closed": null
+  },
+  {
+   "number": 170,
+   "kind": "issue",
+   "title": "Some cafés cannot log in",
+   "author": "Amira",
+   "state": "closed",
+   "waits_for": "Fixed last night",
+   "created": [2, "09:00"],
+   "closed": [1, "19:30"]
+  },
+  {
+   "number": 171,
+   "kind": "issue",
+   "title": "Fixed issue 1",
+   "author": "Aisha",
+   "state": "closed",
+   "waits_for": "Fixed",
+   "created": [3, "09:00"],
+   "closed": [0, "11:00"]
+  },
+  {
+   "number": 172,
+   "kind": "issue",
+   "title": "Fixed issue 2",
+   "author": "Aisha",
+   "state": "closed",
+   "waits_for": "Fixed",
+   "created": [3, "09:00"],
+   "closed": [1, "11:00"]
+  },
+  {
+   "number": 173,
+   "kind": "issue",
+   "title": "Fixed issue 3",
+   "author": "Aisha",
+   "state": "closed",
+   "waits_for": "Fixed",
+   "created": [3, "09:00"],
+   "closed": [2, "11:00"]
+  },
+  {
+   "number": 174,
+   "kind": "issue",
+   "title": "Fixed issue 4",
+   "author": "Aisha",
+   "state": "closed",
+   "waits_for": "Fixed",
+   "created": [3, "09:00"],
+   "closed": [3, "11:00"]
+  },
+  {
+   "number": 175,
+   "kind": "issue",
+   "title": "Fixed issue 5",
+   "author": "Aisha",
+   "state": "closed",
+   "waits_for": "Fixed",
+   "created": [20, "09:00"],
+   "closed": [4, "11:00"]
+  },
+  {
+   "number": 176,
+   "kind": "issue",
+   "title": "Fixed issue 6",
+   "author": "Aisha",
+   "state": "closed",
+   "waits_for": "Fixed",
+   "created": [20, "09:00"],
+   "closed": [5, "11:00"]
+  },
+  {
+   "number": 177,
+   "kind": "issue",
+   "title": "Fixed issue 7",
+   "author": "Aisha",
+   "state": "closed",
+   "waits_for": "Fixed",
+   "created": [20, "09:00"],
+   "closed": [0, "11:00"]
+  },
+  {
+   "number": 178,
+   "kind": "issue",
+   "title": "Fixed issue 8",
+   "author": "Aisha",
+   "state": "closed",
+   "waits_for": "Fixed",
+   "created": [20, "09:00"],
+   "closed": [1, "11:00"]
+  },
+  {
+   "number": 179,
+   "kind": "issue",
+   "title": "Fixed issue 9",
+   "author": "Aisha",
+   "state": "closed",
+   "waits_for": "Fixed",
+   "created": [20, "09:00"],
+   "closed": [2, "11:00"]
+  },
+  {
+   "number": 180,
+   "kind": "issue",
+   "title": "Fixed issue 10",
+   "author": "Aisha",
+   "state": "closed",
+   "waits_for": "Fixed",
+   "created": [20, "09:00"],
+   "closed": [3, "11:00"]
+  }
+ ],
+ "usage": {
+  "cost": {
+   "claude": [
+    47,
+    70,
+    70,
+    47,
+    23,
+    23,
+    70,
+    94,
+    70,
+    94,
+    47,
+    0,
+    23,
+    70,
+    70,
+    94,
+    94,
+    70,
+    23,
+    23,
+    94,
+    94,
+    70,
+    47,
+    0,
+    23,
+    23,
+    117,
+    140,
+    70
+   ],
+   "chatgpt": [
+    23,
+    12,
+    12,
+    35,
+    47,
+    35,
+    47,
+    23,
+    0,
+    12,
+    35,
+    35,
+    47,
+    47,
+    35,
+    12,
+    12,
+    47,
+    47,
+    35,
+    23,
+    0,
+    12,
+    12,
+    58,
+    70,
+    35,
+    23,
+    35,
+    34
+   ],
+   "grok": [
+    21,
+    16,
+    21,
+    10,
+    0,
+    5,
+    16,
+    16,
+    21,
+    21,
+    16,
+    5,
+    5,
+    21,
+    21,
+    16,
+    10,
+    0,
+    5,
+    5,
+    26,
+    31,
+    16,
+    10,
+    16,
+    16,
+    10,
+    5,
+    5,
+    14
+   ]
+  },
+  "questions": {
+   "tom": 142,
+   "ines": 96,
+   "priya": 103,
+   "maya": 71
+  },
+  "shares": {
+   "tom": 1400,
+   "ines": 800,
+   "priya": 500,
+   "maya": 400
+  },
+  "finished": 58,
+  "last_month": 2400
+ },
+ "log": [
+  {
+   "at": [0, "10:14"],
+   "kind": "agents",
+   "who": "claude",
+   "what": "finished version 3 of the Halden NDA"
+  },
+  {
+   "at": [0, "09:40"],
+   "kind": "people",
+   "who": "maya",
+   "what": "changed Leo from guest to member"
+  },
+  {
+   "at": [0, "09:12"],
+   "kind": "agents",
+   "who": "chatgpt",
+   "what": "stopped, because its work went against a decision"
+  },
+  {
+   "at": [0, "08:02"],
+   "kind": "security",
+   "who": "priya",
+   "what": "logged in from a new browser in Edinburgh"
+  },
+  {
+   "at": [1, "17:20"],
+   "kind": "security",
+   "who": "tom",
+   "what": "replaced the Claude API key"
+  },
+  {
+   "at": [1, "11:05"],
+   "kind": "people",
+   "who": "priya",
+   "what": "invited nadia@mendwell.example"
+  },
+  {
+   "at": [2, "15:31"],
+   "kind": "agents",
+   "who": "claude",
+   "what": "asked to send an email, and Priya said no"
+  },
+  {
+   "at": [2, "09:18"],
+   "kind": "security",
+   "who": "aisha",
+   "what": "turned on two-step log in"
+  }
+ ],
+ "devices": [
+  [
+   "Teamspace on iPhone",
+   "Edinburgh",
+   [0, "10:10"]
+  ],
+  [
+   "Firefox on Windows",
+   "Glasgow",
+   [18, "12:00"]
+  ]
+ ],
+ "password": [88, "09:00"],
+ "invites": [
+  [
+   "nadia@mendwell.example",
+   "priya",
+   [1, "11:05"]
+  ],
+  [
+   "sam@mendwell.example",
+   "maya",
+   [2, "10:00"]
+  ]
+ ],
+ "requests": [
+  [
+   "Jo Bennett",
+   "jo@mendwell.example",
+   [0, "08:20"]
+  ],
+  [
+   "Chris Oyelaran",
+   "chris@mendwell.example",
+   [1, "14:00"]
+  ]
+ ]
+}
