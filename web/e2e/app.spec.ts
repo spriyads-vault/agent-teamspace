@@ -1,0 +1,251 @@
+/** Real journeys through the app, in a real browser, on a real server. */
+import { createServer, type Server } from 'node:http';
+import { type AddressInfo } from 'node:net';
+import { expect, test, type Browser, type Page } from '@playwright/test';
+
+/** Stands in for Claude, so the test needs no key and costs nothing. */
+let claude: Server;
+let base = '';
+const answers: object[][] = [];
+const text = (t: string) => [
+  { type: 'message_start', message: { usage: { input_tokens: 900 } } },
+  { type: 'content_block_start', index: 0, content_block: { type: 'text', text: '' } },
+  ...t.split(/(?<= )/).map((w) => ({ type: 'content_block_delta', index: 0, delta: { type: 'text_delta', text: w } })),
+  { type: 'message_delta', delta: { stop_reason: 'end_turn' }, usage: { output_tokens: 60 } },
+];
+const tool = (name: string, input: object) => [
+  { type: 'message_start', message: { usage: { input_tokens: 700 } } },
+  { type: 'content_block_start', index: 0, content_block: { type: 'tool_use', id: 't', name, input: {} } },
+  { type: 'content_block_delta', index: 0, delta: { type: 'input_json_delta', partial_json: JSON.stringify(input) } },
+  { type: 'message_delta', delta: { stop_reason: 'tool_use' }, usage: { output_tokens: 40 } },
+];
+
+test.beforeAll(async () => {
+  claude = createServer((_, res) => {
+    const events = answers.shift() ?? text('Done.');
+    res.writeHead(200, { 'content-type': 'text/event-stream' });
+    const next = () => {
+      const e = events.shift();
+      if (!e) return void res.end();
+      res.write(`data: ${JSON.stringify(e)}\n\n`);
+      setTimeout(next, 30);
+    };
+    next();
+  });
+  await new Promise<void>((r) => claude.listen(0, '127.0.0.1', r));
+  base = `http://127.0.0.1:${(claude.address() as AddressInfo).port}`;
+});
+test.afterAll(() => claude.close());
+
+const shot = (page: Page, name: string) => (process.env['SHOTS'] ? page.screenshot({ path: `${process.env['SHOTS']}/${name}.png` }) : null);
+
+/** Fails the test when the browser reports a problem. */
+const watch = (page: Page) => {
+  const wrong: string[] = [];
+  page.on('console', (m) => { if (m.type() === 'error' && !/40[134]|422/.test(m.text())) wrong.push(m.text()); });
+  page.on('pageerror', (e) => wrong.push(String(e)));
+  return wrong;
+};
+const call = async (page: Page, method: 'post' | 'put', path: string, data: object) => {
+  const r = await page.request[method](`/api${path}`, { headers: { 'x-teamspace': '1' }, data });
+  expect(r.ok(), `${path}: ${await r.text()}`).toBe(true);
+  return (await r.json()) as Record<string, string>;
+};
+let company = 0;
+/** Signs up through the real forms, and leaves the browser in the app. */
+async function start(page: Page, name = 'Priya Shah') {
+  company += 1;
+  const email = `owner${Date.now()}${company}@team.example`;
+  await page.goto('/#/signup');
+  await page.getByLabel('Work email').fill(email);
+  await page.getByLabel('Password').fill('three random words');
+  await page.getByRole('button', { name: 'Create account' }).click();
+  await page.getByLabel('Your name').fill(name);
+  await page.getByRole('button', { name: 'Shape 3' }).click();
+  await page.getByRole('button', { name: 'Continue' }).click();
+  await page.getByLabel('Company or project').fill('Mendwell');
+  await page.getByRole('button', { name: 'Continue' }).click();
+  await page.getByRole('button', { name: 'Skip for now' }).click();
+  await page.getByRole('button', { name: 'Skip for now' }).click();
+  await expect(page.getByRole('heading', { name: 'Mendwell is ready' })).toBeVisible();
+  await page.getByRole('button', { name: 'Open Teamspace' }).click();
+  await expect(page.getByText(`Hello ${name.split(' ')[0] ?? ''}. What needs doing?`)).toBeVisible();
+  return email;
+}
+/** A second person, in a browser of their own. */
+async function join(page: Page, browser: Browser, name: string) {
+  const { link } = await call(page, 'post', '/invites', { email: `${name.toLowerCase()}${Date.now()}@team.example`, role: 'member' });
+  const other = await (await browser.newContext()).newPage();
+  await other.goto(new URL(link ?? '').hash);
+  await other.getByLabel('Choose a password').fill('another three words');
+  await other.getByRole('button', { name: 'Accept the invite' }).click();
+  await other.getByLabel('Your name').fill(`${name} Lind`);
+  await other.getByRole('button', { name: 'Join Mendwell' }).click();
+  await expect(other.getByRole('button', { name: 'Ask Teamspace' })).toBeVisible();
+  return other;
+}
+const say = async (page: Page, text: string) => {
+  await page.getByLabel('Message', { exact: true }).fill(text);
+  await page.getByLabel('Message', { exact: true }).press('Enter');
+};
+
+test('from sign up to an approved email', async ({ page }) => {
+  const wrong = watch(page);
+  await start(page);
+  await call(page, 'put', '/connections/anthropic', { key: 'test-key', model: '', base });
+  await page.getByRole('button', { name: 'Decisions' }).first().click();
+  await page.getByRole('button', { name: 'Save the first one' }).click();
+  await page.getByLabel('What you decided').fill('NDAs last two years');
+  await page.getByLabel('Why').fill('Partners’ lawyers refuse five');
+  await page.getByRole('dialog').getByRole('button', { name: 'Save' }).click();
+  await expect(page.getByRole('rowheader', { name: 'NDAs last two years' })).toBeVisible();
+
+  answers.push(
+    tool('search', { words: 'NDA' }),
+    tool('draft_email', { to: 'elena@halden.example', subject: 'The NDA', body: 'Hi Elena,\n\nHere is our NDA. It lasts two years.\n\nPriya' }),
+    text('The email to Elena is ready for your yes. It says the NDA lasts **two years**, which matches your saved decision.'),
+  );
+  await say(page, 'Email Elena the NDA');
+  await page.getByRole('button', { name: /Thought for/ }).click();
+  await expect(page.getByText('Prepared an email')).toBeVisible();
+  await page.locator('.cards').getByText('The NDA').click();
+  await expect(page.getByLabel('To', { exact: true })).toHaveValue('elena@halden.example');
+  await page.getByLabel('Prepared email').fill('Hi Elena,\n\nHere is our NDA.\n\nPriya');
+  await page.getByRole('button', { name: 'Approve and send' }).click();
+  // No mail account is connected, so it must say so and not pretend.
+  await expect(page.getByText(/email is not connected/)).toBeVisible();
+  await expect(page.getByLabel('Prepared email')).toHaveValue('Hi Elena,\n\nHere is our NDA.\n\nPriya');
+  await shot(page, 'draft');
+  expect(wrong).toEqual([]);
+});
+
+test('two people talk, call each other and answer in a thread', async ({ page, browser }) => {
+  const wrong = watch(page);
+  await start(page);
+  const maya = await join(page, browser, 'Maya');
+  await page.getByRole('button', { name: 'General' }).click();
+  await page.getByLabel('Message', { exact: true }).fill('Can you look, @Ma');
+  // The keyboard is enough: Enter takes the marked name, and does not send yet.
+  await expect(page.getByRole('option', { name: 'Maya' })).toHaveAttribute('aria-selected', 'true');
+  await page.getByLabel('Message', { exact: true }).press('Enter');
+  await expect(page.getByLabel('Message', { exact: true })).toHaveValue('Can you look, @Maya ');
+  await page.getByLabel('Message', { exact: true }).press('Enter');
+  await expect(maya.locator('.toast')).toContainText('Priya mentioned you');
+  await expect(maya.getByRole('button', { name: 'For you 1 new' })).toBeVisible();
+  await maya.getByRole('button', { name: /General/ }).click();
+  await maya.locator('.message', { hasText: 'Can you look' }).hover();
+  await maya.getByRole('button', { name: 'Reply', exact: true }).click();
+  await say(maya, 'Yes, after lunch');
+  await expect(maya.locator('.answers')).toContainText('Yes, after lunch');
+  await page.getByRole('button', { name: '1 reply' }).click();
+  await expect(page.locator('.answers')).toContainText('Yes, after lunch');
+  // Reading it clears the count, also after going somewhere else.
+  await expect(maya.getByRole('button', { name: /For you/ })).toHaveCount(0);
+  await page.getByRole('button', { name: 'Close thread' }).click();
+
+  await say(page, 'A typo hear');
+  await expect(maya.locator('.log').getByText('A typo hear')).toBeVisible();
+  await page.locator('.message', { hasText: 'A typo hear' }).hover();
+  await page.locator('.message', { hasText: 'A typo hear' }).getByRole('button', { name: 'Edit' }).click();
+  await page.getByLabel('Edit your message').fill('A typo here');
+  await page.getByLabel('Edit your message').press('Enter');
+  await expect(maya.locator('.log').getByText('A typo here')).toBeVisible();
+  await page.locator('.message', { hasText: 'A typo here' }).hover();
+  await page.locator('.message', { hasText: 'A typo here' }).getByRole('button', { name: 'Delete' }).click();
+  await expect(maya.locator('.log').getByText('A typo here')).toBeVisible();
+  await page.getByRole('button', { name: 'Press again to delete' }).click();
+  await expect(maya.locator('.log').getByText('A typo here')).toHaveCount(0);
+
+  await page.getByRole('navigation').getByRole('button', { name: 'Maya' }).click();
+  await expect(page.getByRole('heading', { name: 'Maya', level: 2 })).toBeVisible();
+  await say(page, 'Just for you');
+  await expect(maya.getByRole('navigation').getByRole('button', { name: /Priya.*1 new/ })).toBeVisible();
+  expect(wrong).toEqual([]);
+});
+
+test('a private room, and words that survive a visit elsewhere', async ({ page, browser }) => {
+  await start(page);
+  const maya = await join(page, browser, 'Maya');
+  await page.getByRole('button', { name: 'New room' }).click();
+  await page.getByLabel('Name').fill('Deal');
+  await page.getByText('Only people I pick').click();
+  await page.getByRole('button', { name: 'Create room' }).click();
+  await expect(page.getByText('Pick at least one person')).toBeVisible();
+  await page.getByRole('checkbox', { name: /Maya/ }).check();
+  await page.getByRole('button', { name: 'Create room' }).click();
+  await expect(page.getByRole('heading', { name: 'Deal' })).toBeVisible();
+  await page.getByLabel('Message', { exact: true }).fill('half a thought');
+  await page.getByRole('button', { name: 'General' }).click();
+  await page.getByRole('button', { name: 'Deal' }).click();
+  await expect(page.getByLabel('Message', { exact: true })).toHaveValue('half a thought');
+  await expect(maya.getByRole('button', { name: 'Deal' })).toBeVisible();
+  await maya.getByRole('button', { name: 'Deal' }).click();
+  await maya.getByRole('button', { name: 'People in this room' }).click();
+  await maya.getByRole('button', { name: 'Leave room' }).click();
+  await expect(maya.getByRole('button', { name: 'Deal' })).toHaveCount(0);
+});
+
+test('everything a person can add by hand', async ({ page }) => {
+  const wrong = watch(page);
+  await start(page);
+  const add = async (what: string, fields: Record<string, string>, button: string) => {
+    await page.getByRole('button', { name: 'Add something' }).click();
+    await page.getByRole('menuitem', { name: what }).click();
+    for (const [label, value] of Object.entries(fields)) await page.getByLabel(label, { exact: true }).fill(value);
+    await page.getByRole('dialog').getByRole('button', { name: button }).click();
+    await expect(page.getByRole('dialog')).toHaveCount(0);
+  };
+  await add('Set your goal', { 'The goal in one line': '40 cafés by summer', 'What you count': 'cafés', 'Where you are now': '34', 'Where you want to be': '40', 'By which day': '2030-01-31' }, 'Save');
+  await expect(page.getByRole('heading', { name: 'Six more cafés by 31 January' })).toBeVisible();
+  await add('Add a move', { 'What to do': 'Call three cafés', 'Why it helps': 'They stopped halfway' }, 'Add');
+  await expect(page.getByText('Call three cafés')).toBeVisible();
+  await add('Add a contact', { Name: 'Owen Pryce', Organisation: 'Repair Cymru', Group: 'Café leads' }, 'Add');
+  await expect(page.getByRole('rowheader', { name: 'Owen Pryce, Repair Cymru' })).toBeVisible();
+  await add('Add an agreement', { Company: 'Halden Tools', 'What it covers': 'Customer data', 'When it is needed': 'Before Friday' }, 'Write it');
+  await expect(page.getByRole('heading', { name: 'Halden Tools NDA' })).toBeVisible();
+  await page.getByRole('button', { name: 'Today', exact: true }).click();
+  await expect(page.getByText('Finish the Halden NDA')).toBeVisible();
+  await add('New page', { Title: 'Plan' }, 'Create');
+  await page.getByRole('button', { name: 'Edit', exact: true }).click();
+  await page.getByLabel('Page text').fill('First we **talk**.');
+  await page.getByRole('button', { name: 'Save', exact: true }).click();
+  await expect(page.locator('.paper strong')).toHaveText('talk');
+  await expect(page.getByRole('button', { name: 'Version 2' })).toBeVisible();
+  expect(wrong).toEqual([]);
+});
+
+test('every settings page opens, in the light and in the dark', async ({ page }) => {
+  const wrong = watch(page);
+  await start(page);
+  await page.getByRole('link', { name: 'Settings' }).click();
+  for (const name of ['Profile', 'Appearance', 'Notifications', 'Security', 'Company', 'People', 'Agents', 'Connected apps', 'Usage', 'Billing', 'Data and privacy', 'Activity log']) {
+    await page.getByRole('navigation').getByRole('link', { name, exact: true }).click();
+    await expect(page.locator('.set h1')).toBeVisible();
+  }
+  await page.getByRole('link', { name: 'Appearance' }).click();
+  await page.getByText('Easier at night').click();
+  await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
+  await page.getByRole('link', { name: 'Agents', exact: true }).click();
+  const send = page.getByRole('group', { name: 'Send email or post online' });
+  await send.getByRole('button', { name: 'Always' }).click();
+  await expect(page.getByRole('status')).toContainText('always wait for a person’s yes');
+  await expect(send.getByRole('button', { name: 'Ask' })).toHaveAttribute('aria-pressed', 'true');
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.getByLabel('Settings page').selectOption('usage');
+  await expect(page.getByRole('heading', { name: /spent on agents/ })).toBeVisible();
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(390);
+  expect(wrong).toEqual([]);
+});
+
+test('text from an agent cannot run anything or call home', async ({ page }) => {
+  await start(page);
+  await call(page, 'put', '/connections/anthropic', { key: 'test-key', model: '', base });
+  let left = false;
+  await page.route('**evil.example**', (r) => { left = true; return r.abort(); });
+  answers.push(text('<img src=x onerror="window.hit=1"> ![a](https://evil.example/p.png) [b](javascript:window.hit=1) done'));
+  await say(page, 'hello');
+  await expect(page.locator('.log').getByText('done')).toBeVisible();
+  await page.getByText('b', { exact: true }).click();
+  expect(await page.evaluate(() => 'hit' in window)).toBe(false);
+  expect(left).toBe(false);
+});
