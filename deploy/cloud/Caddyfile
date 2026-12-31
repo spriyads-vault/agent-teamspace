@@ -1,0 +1,7 @@
+# Caddy gets a certificate by itself and renews it.
+{$DOMAIN} {
+	# Live updates must not wait in a buffer.
+	reverse_proxy teamspace:8080 {
+		flush_interval -1
+	}
+}

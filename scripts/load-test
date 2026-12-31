@@ -1,0 +1,8 @@
+#!/bin/sh
+# Measures a running test server. It creates many accounts, so never use it
+# on a server with real data. Start that server with:
+#   TEAMSPACE_OPEN_SIGNUP=true TEAMSPACE_TRUST_PROXY=true
+set -eu
+cd "$(dirname "$0")/.."
+ulimit -n "$(ulimit -Hn)"
+exec cargo run --release --package teamspace-load -- "${1:-http://localhost:8080}" "${2:-1000}" "${3:-20}"

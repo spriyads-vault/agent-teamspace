@@ -1,0 +1,45 @@
+# Teamspace on one cloud server, with HTTPS. ./start.sh fills in .env and runs this.
+services:
+  web:
+    image: caddy:2
+    restart: unless-stopped
+    ports: ["80:80", "443:443", "443:443/udp"]
+    environment:
+      DOMAIN: ${DOMAIN:?run ./start.sh}
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - certificates:/data
+    depends_on: [teamspace]
+  teamspace:
+    image: ${TEAMSPACE_IMAGE:-ghcr.io/spriyads-vault/agent-teamspace:latest}
+    restart: unless-stopped
+    depends_on:
+      database: { condition: service_healthy }
+    stop_grace_period: 30s
+    env_file: .env
+    environment:
+      POSTGRES_PASSWORD: ""
+      TEAMSPACE_DB_PASSWORD: ""
+      TEAMSPACE_URL: https://${DOMAIN}
+      # Caddy is the only way in, and it always sets the caller's address.
+      TEAMSPACE_TRUST_PROXY: "true"
+      DATABASE_URL: postgres://teamspace:${TEAMSPACE_DB_PASSWORD}@database:5432/teamspace
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+  database:
+    image: postgres:17-bookworm
+    restart: unless-stopped
+    environment:
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      TEAMSPACE_DB_PASSWORD: ${TEAMSPACE_DB_PASSWORD}
+    volumes:
+      - data:/var/lib/postgresql/data
+      - ./database.sh:/docker-entrypoint-initdb.d/teamspace.sh:ro
+    healthcheck:
+      test: ["CMD", "pg_isready", "-h", "127.0.0.1", "-U", "postgres", "-d", "teamspace"]
+      interval: 3s
+      retries: 40
+volumes:
+  data:
+  certificates:

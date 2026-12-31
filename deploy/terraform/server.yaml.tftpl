@@ -1,0 +1,21 @@
+#cloud-config
+# Prepares a new Ubuntu server and starts Teamspace. All three clouds use it.
+package_update: true
+packages: [docker.io, docker-compose-v2, unattended-upgrades]
+write_files:
+  - path: /opt/teamspace/compose.yaml
+    encoding: b64
+    content: ${compose}
+  - path: /opt/teamspace/Caddyfile
+    encoding: b64
+    content: ${caddyfile}
+  - path: /opt/teamspace/database.sh
+    encoding: b64
+    content: ${database}
+    permissions: "0644"
+  - path: /opt/teamspace/start.sh
+    encoding: b64
+    content: ${start}
+    permissions: "0755"
+runcmd:
+  - TEAMSPACE_IMAGE='${image}' TEAMSPACE_SETUP_CODE='${setup}' /opt/teamspace/start.sh ${domain}

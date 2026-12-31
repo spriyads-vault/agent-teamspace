@@ -1,0 +1,41 @@
+#!/bin/sh
+# Starts Teamspace on this computer with Docker, and waits until it is ready.
+#
+#   ./scripts/start           your own, empty Teamspace
+#   ./scripts/start --demo    with a sample company to look around in
+#   ./scripts/start --build   builds it from this folder instead of downloading it
+set -eu
+cd "$(dirname "$0")/.."
+command -v docker > /dev/null || { echo "Please install Docker first: https://docs.docker.com/get-docker"; exit 1; }
+docker info > /dev/null 2>&1 || { echo "Docker is installed but not running. Please start it."; exit 1; }
+
+demo="" build=""
+for word in "$@"; do
+  case $word in
+    --demo) demo=yes ;;
+    --build) build=yes ;;
+    *) echo "Unknown option $word"; exit 1 ;;
+  esac
+done
+
+./scripts/setup
+if [ -n "$build" ]; then
+  docker compose build
+elif ! docker compose pull --quiet teamspace 2> /dev/null; then
+  echo "There is no ready-made image yet, so this builds one. The first time takes about ten minutes."
+  docker compose build
+fi
+docker compose up --detach
+
+echo "Waiting for Teamspace..."
+for _ in $(seq 60); do
+  if curl -fsS http://localhost:8080/readyz > /dev/null 2>&1; then
+    echo "Teamspace is ready: http://localhost:8080"
+    [ -z "$demo" ] || docker compose exec teamspace /usr/local/bin/teamspace demo
+    exit 0
+  fi
+  sleep 2
+done
+echo "It did not start. This may help:"
+docker compose logs --tail 30 teamspace
+exit 1

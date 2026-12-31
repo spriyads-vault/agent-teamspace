@@ -1,0 +1,16 @@
+#!/bin/sh
+# Creates .env with new secrets. Never changes one that exists.
+set -eu
+cd "$(dirname "$0")/.."
+if [ -e .env ]; then
+  echo ".env exists already, so nothing was changed."
+  exit 0
+fi
+umask 077
+key=$(openssl rand -base64 32)
+one=$(openssl rand -hex 24)
+two=$(openssl rand -hex 24)
+sed -e "s|^TEAMSPACE_SECRET_KEY=.*|TEAMSPACE_SECRET_KEY=$key|" \
+    -e "s|^POSTGRES_PASSWORD=.*|POSTGRES_PASSWORD=$one|" \
+    -e "s|^TEAMSPACE_DB_PASSWORD=.*|TEAMSPACE_DB_PASSWORD=$two|" .env.example > .env
+echo "Created .env with new secrets."
