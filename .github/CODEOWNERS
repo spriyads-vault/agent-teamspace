@@ -1,0 +1,7 @@
+# Who must look at a change. The parts at the end are high risk.
+*                              @spriyads-vault
+/crates/core/                  @spriyads-vault
+/crates/store/migrations/      @spriyads-vault
+/crates/server/src/auth.rs     @spriyads-vault
+/crates/server/src/worker.rs   @spriyads-vault
+/deploy/                       @spriyads-vault

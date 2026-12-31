@@ -1,0 +1,77 @@
+# Every change must pass this. ./scripts/check runs the same steps on your computer.
+name: Check
+on:
+  push: { branches: [main] }
+  pull_request:
+permissions:
+  contents: read
+concurrency:
+  group: check-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  code:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    services:
+      database:
+        image: postgres:17-bookworm
+        env: { POSTGRES_PASSWORD: test }
+        ports: ["5432:5432"]
+        options: --health-cmd pg_isready --health-interval 3s --health-retries 20
+    env:
+      TEST_DATABASE_URL: postgres://teamspace:test@localhost:5432/teamspace
+    steps:
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+        with: { persist-credentials: false }
+      - uses: actions/setup-node@53b83947a5a98c8d113130e565377fae1a50d02f # v6.3.0
+        with: { node-version: 22, cache: npm, cache-dependency-path: web/package-lock.json }
+      - run: rustup toolchain install stable --profile minimal --component clippy,rustfmt && rustup default stable
+      - name: Create a plain database role
+        env: { PGPASSWORD: test }
+        run: |
+          psql -h localhost -U postgres -c "create role teamspace login createdb password 'test'" -c "create database teamspace owner teamspace"
+      - run: npm ci
+        working-directory: web
+      - run: ./scripts/check
+      - name: Use the app in a real browser
+        env:
+          DATABASE_URL: postgres://teamspace:test@localhost:5432/teamspace
+          TEAMSPACE_URL: http://localhost:8080
+          TEAMSPACE_ALLOW_PRIVATE_NETWORK: "true"
+          TEAMSPACE_OPEN_SIGNUP: "true"
+        run: |
+          export TEAMSPACE_SECRET_KEY="$(openssl rand -base64 32)"
+          ./target/debug/teamspace &
+          cd web && npx playwright install --with-deps chromium && npm run e2e
+  packages:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+        with: { persist-credentials: false }
+      - run: cargo install cargo-deny --locked && cargo deny check
+      - run: npm audit --prefix web --audit-level=high --omit=dev
+  image:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+        with: { persist-credentials: false }
+      - name: Follow the README from a clean copy
+        run: |
+          ./scripts/setup
+          ./scripts/start --build --demo
+          for i in $(seq 60); do curl -fsS localhost:8080/readyz && exit 0; sleep 2; done
+          docker compose logs; exit 1
+  cloud:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    strategy:
+      matrix: { cloud: [aws, azure, google] }
+    steps:
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+        with: { persist-credentials: false }
+      - uses: hashicorp/setup-terraform@b9cd54a3c349d3f38e8881555d616ced269862dd # v3
+      - run: terraform fmt -check -recursive deploy/terraform
+      - run: terraform init -backend=false && terraform validate
+        working-directory: deploy/terraform/${{ matrix.cloud }}

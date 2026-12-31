@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: A security problem
+    url: https://github.com/spriyads-vault/agent-teamspace/security/advisories/new
+    about: Please report it in private.
+  - name: A question
+    url: https://github.com/spriyads-vault/agent-teamspace/discussions
+    about: Ask how something works, or show what you made.

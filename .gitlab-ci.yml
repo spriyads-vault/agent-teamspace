@@ -1,0 +1,20 @@
+# The same checks as on GitHub, for people who keep their copy on GitLab.
+check:
+  image: rust:1-bookworm
+  services:
+    - name: postgres:17-bookworm
+      alias: database
+  variables:
+    POSTGRES_PASSWORD: test
+    PGPASSWORD: test
+    TEST_DATABASE_URL: postgres://teamspace:test@database:5432/teamspace
+  cache:
+    key: { files: [Cargo.lock, web/package-lock.json] }
+    paths: [target, web/node_modules]
+  before_script:
+    - apt-get update -q && apt-get install -yq postgresql-client nodejs npm
+    - rustup component add clippy rustfmt
+    - psql -h database -U postgres -c "create role teamspace login createdb password 'test'" -c "create database teamspace owner teamspace"
+    - npm ci --prefix web
+  script:
+    - ./scripts/check
