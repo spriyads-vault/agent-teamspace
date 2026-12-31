@@ -1,7 +1,7 @@
 # Builds one small image with the server and the web app.
 
 # The web app
-FROM node:22-bookworm-slim AS web
+FROM node:26-bookworm-slim AS web
 WORKDIR /web
 COPY web/package.json web/package-lock.json ./
 RUN npm ci
