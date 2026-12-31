@@ -1,0 +1,17 @@
+# Changes
+
+Every change that people notice is listed here. Versions follow [semantic versioning](https://semver.org).
+
+## 0.1.0, not released yet
+
+The first version.
+
+**Together:** open, private and direct rooms, threads, calling people by name, notices with quiet hours, editing and deleting, search, and the same on a phone, light or dark.
+
+**Agents:** Claude, ChatGPT, Grok or your own model. They show their steps, find things, write pages and prepare email. Nothing leaves without a yes. A monthly limit for each, and prompt caching.
+
+**Work:** Today, a shared goal, Gmail with prepared replies, agreements with versions and notes, GitHub and GitLab, outreach, reviews and decisions.
+
+**Company:** sign up with a code, invites, requests to join, owners and admins, devices, usage, an activity log and an export.
+
+**Running it:** one Docker command, a sample company, and Terraform for AWS, Azure and Google Cloud.
