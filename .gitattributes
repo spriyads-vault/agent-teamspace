@@ -1,0 +1,6 @@
+# Files that a tool wrote stay out of reviews.
+* text=auto eol=lf
+web/src/api/** linguist-generated
+Cargo.lock linguist-generated
+web/package-lock.json linguist-generated
+*.png binary

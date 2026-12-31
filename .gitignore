@@ -1,0 +1,15 @@
+target/
+node_modules/
+web/dist/
+.env
+*.log
+mutants.out*/
+.DS_Store
+web/test-results/
+web/playwright-report/
+**/bindings/
+
+# Terraform keeps private details here
+.terraform/
+*.tfstate*
+*.tfvars
