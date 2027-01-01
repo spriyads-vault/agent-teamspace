@@ -1,4 +1,4 @@
-/** The page after log in: the sidebar, the chat and the work beside it. */
+/** The page after log in: the bar at the top, the work, and the chat beside it. */
 import { useCallback, useEffect, useMemo, useState, type ReactNode } from 'react';
 import type { Action } from '../../api/Action';
 import type { Decision } from '../../api/Decision';
@@ -13,7 +13,6 @@ import type { Start } from '../../api/Start';
 import { api, messageOf } from '../../lib/client';
 import { useGet } from '../../lib/live';
 import { go, useRoute } from '../../lib/route';
-import { Icon } from '../../ui/icon';
 import { Logo } from '../../ui/robot';
 import { Agents } from '../agents/agents';
 import { Agreements } from '../agreements/agreements';
@@ -27,6 +26,7 @@ import { Outreach } from '../outreach/outreach';
 import { ProfileDialog } from '../profile/profile-dialog';
 import { Review } from '../review/review';
 import { RoomDialog } from '../rooms/room-dialog';
+import { RoomList } from '../rooms/room-list';
 import { SearchDialog } from '../search/search-dialog';
 import { Settings } from '../settings/settings';
 import { Today } from '../today/today';
@@ -34,14 +34,10 @@ import { AddDialog } from './add-dialog';
 import { DeskContext, ofKind, type Desk, type DialogName, type ViewName } from './desk';
 import { markRead, useNotices } from './notices';
 import { NoticesDialog } from './notices-dialog';
-import { Sidebar } from './sidebar';
+import { TopBar } from './top-bar';
 
-const TABS: readonly (readonly [ViewName, string, boolean])[] = [
-  ['today', 'Today', false], ['goal', 'Goal', true], ['review', 'Review', true], ['decisions', 'Decisions', true],
-  ['emails', 'Emails', false], ['agreements', 'Agreements', false], ['code', 'Code', false], ['outreach', 'Outreach', false], ['agents', 'Agents', false],
-];
 const VIEWS: Record<ViewName, () => ReactNode> = {
-  today: () => <Today />, goal: () => <Goal />, review: () => <Review />, decisions: () => <Decisions />, emails: () => <Emails />,
+  today: () => <Today />, rooms: () => <RoomList />, goal: () => <Goal />, review: () => <Review />, decisions: () => <Decisions />, emails: () => <Emails />,
   agreements: () => <Agreements />, page: () => <PageView />, code: () => <Code />, outreach: () => <Outreach />, agents: () => <Agents />,
 };
 const isView = (v: string | undefined): v is ViewName => v !== undefined && v in VIEWS;
@@ -59,8 +55,8 @@ export function Shell({ start }: { start: Start }) {
   const [roomId, setRoomId] = useState<string | null>(null);
   /** A thread to open, and a number that grows, so the same one opens twice. */
   const [thread, setThread] = useState<{ room: string; id: string; n: number } | null>(null);
-  const [pane, setPane] = useState<'chat' | 'work'>('work');
-  const [menu, setMenu] = useState(false);
+  /** Is the chat open beside the work? On the rooms page it always is. */
+  const [beside, setBeside] = useState(false);
   const [dialog, setDialog] = useState<DialogName | null>(null);
   const [toast, setToast] = useState('');
   // A message leaves by itself, so it never covers a button for long.
@@ -72,15 +68,15 @@ export function Shell({ start }: { start: Start }) {
 
   const open = useCallback((view: ViewName, id?: string) => {
     go(id ? `${view}/${encodeURIComponent(id)}` : view);
-    setPane('work');
-    setMenu(false);
+    // In a small window the chat covers the work, so it makes way.
+    if (matchMedia('(max-width: 1180px)').matches) setBeside(false);
     setToast('');
   }, []);
   const openRoom = useCallback((id: string, to?: string) => {
     setRoomId(id);
     setThread((t) => (to ? { room: id, id: to, n: (t?.n ?? 0) + 1 } : null));
-    setPane('chat');
-    setMenu(false);
+    // The rooms page already shows it, and must not leave it open elsewhere.
+    if (!location.hash.startsWith('#/rooms')) setBeside(true);
   }, []);
 
   const follow = useCallback((link: string) => {
@@ -131,8 +127,7 @@ export function Shell({ start }: { start: Start }) {
       },
       ask: async (text, where) => {
         const to = where ?? mine.id;
-        setRoomId(to);
-        setThread(null);
+        openRoom(to);
         try {
           await api('POST', `/rooms/${to}/messages`, { id: crypto.randomUUID(), body: text, agent: 'teamspace', job: 'general' });
         } catch (e) {
@@ -140,7 +135,7 @@ export function Shell({ start }: { start: Start }) {
         }
       },
       say: setToast,
-      show: (d) => { setDialog(d); setMenu(false); },
+      show: setDialog,
     };
   }, [start, people, rooms, work, items, docs, decisions, runs, drafts, unread, room, mine, open, openRoom]);
 
@@ -149,31 +144,18 @@ export function Shell({ start }: { start: Start }) {
 
   const opened = thread?.room === desk.room.id ? thread : { id: null, n: 0 };
   const view = isView(route[0]) ? route[0] : 'today';
-  const shown = view === 'page' ? 'agreements' : view;
+  const inRooms = view === 'rooms';
+  const chat = <Chat key={`${desk.room.id} ${opened.n}`} room={desk.room} start={opened.id} close={inRooms ? null : () => setBeside(false)} />;
   return (
     <DeskContext value={desk}>
       <div className="shell">
-        <div className="phonebar">
-          <span>
-            <button type="button" aria-expanded={menu} aria-label="Rooms and people" onClick={() => setMenu(!menu)}><Icon name="menu" size={22} /></button>
-            <Logo size={28} />
-            <button type="button" aria-label="Search" onClick={() => desk.show({ is: 'search' })}><Icon name="search" size={20} /></button>
-          </span>
-          <div role="group" aria-label="Switch view" className="segments">
-            <button type="button" aria-pressed={pane === 'chat'} onClick={() => setPane('chat')}>Chat</button>
-            <button type="button" aria-pressed={pane === 'work'} onClick={() => setPane('work')}>Work</button>
+        <TopBar view={view} asking={beside} onAsk={() => (beside && desk.room.id === mine?.id ? setBeside(false) : mine && openRoom(mine.id))} />
+        {inRooms ? <main className="both" aria-label="Rooms">{VIEWS.rooms()}{chat}</main> : (
+          <div className="both">
+            <main className="work" aria-label="Work"><div key={route.join('/')} className="stage thin">{VIEWS[view]()}</div></main>
+            {beside && chat}
           </div>
-        </div>
-        <Sidebar view={view} shown={menu} />
-        <Chat key={`${desk.room.id} ${opened.n}`} room={desk.room} hidden={pane !== 'chat'} start={opened.id} />
-        <main className={pane === 'work' ? 'work' : 'work off'} aria-label="Work">
-          <div role="group" aria-label="Views" className="tabs">
-            {TABS.map(([v, name, phone]) => (
-              <button key={v} type="button" className={phone ? 'onlyphone' : ''} aria-pressed={shown === v} onClick={() => open(v)}>{name}</button>
-            ))}
-          </div>
-          <div key={route.join('/')} className="stage thin">{VIEWS[view]()}</div>
-        </main>
+        )}
         {toast && <Toast text={toast} close={() => setToast('')} />}
         {dialog?.is === 'search' && <SearchDialog words={dialog.words ?? ''} close={() => setDialog(null)} />}
         {dialog?.is === 'room' && <RoomDialog room={dialog.room} close={() => setDialog(null)} />}

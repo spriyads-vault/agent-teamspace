@@ -26,18 +26,14 @@ export function Preview({ of }: { of: PreviewOf }) {
   const people = own ? [{ name: of.name || 'You', face: of.face }, ...team.slice(0, 4).map((e, n) => ({ name: nameOf(e), face: TEAM_FACES[n % 5] ?? 0 }))]
     : of.is === 'work' && of.people ? of.people : SAMPLE;
   const company = own ? ((of.is !== 'you' && of.company) || 'Your company') : (of.is === 'work' && of.company) || 'Mendwell';
-  const row = (icon: IconName, text: string, on = false) => <div className={on ? 'on' : ''}><Icon name={icon} size={16} />{text}</div>;
   return (
     <aside className="wall" aria-hidden="true">
       <p>{LINES[of.is]}</p>
       <div className="window">
-        <div className="miniside">
-          <div className="top"><Logo size={22} /><span className="cut">{company}</span></div>
-          {row('chat', 'Ask Teamspace', true)}{row('search', 'Search')}{row('goal', 'Goal')}{row('review', 'Review')}
-          <div className="word">People</div>
-          {people.map((p) => <div key={`${p.name} ${p.face}`}><Robot face={p.face} size={21} /><span className="cut">{p.name}</span></div>)}
-          <div className="word">Agents</div>
-          {AGENTS.map((a) => <div key={a}><Robot agent={a} size={21} />{agentName(a)}</div>)}
+        <div className="minitop">
+          <Logo size={24} /><b className="cut">{company}</b>
+          {['Today', 'Rooms', 'Emails', 'Agents'].map((t) => <span key={t} className={t === (of.is === 'you' ? 'Rooms' : 'Today') ? 'on' : ''}>{t}</span>)}
+          <span className="minifaces">{people.slice(0, 5).map((x) => <Robot key={`${x.name} ${x.face}`} face={x.face} size={26} />)}</span>
         </div>
         <div className="minimain">
           <div>
@@ -54,7 +50,7 @@ export function Preview({ of }: { of: PreviewOf }) {
             )}
             {of.is === 'apps' && <Apps apps={of.apps} />}
           </div>
-          <div><div className="miniask"><span className="grow">Ask anything about the company</span><span><Icon name="up" size={17} weight={2} /></span></div></div>
+          {of.is !== 'work' && <div><div className="miniask"><span className="grow">Ask anything about the company</span><span><Icon name="up" size={17} weight={2} /></span></div></div>}
         </div>
       </div>
     </aside>
@@ -72,7 +68,7 @@ const Working = () => (
       ))}
     </ol>
     <div className="minipaper"><b>Mutual non-disclosure agreement</b><p>Each side keeps the other’s information private. <mark>This lasts for two years from the date of signing.</mark> It covers designs, prices, customer lists and plans shared in writing or in meetings.</p></div>
-    <div className="miniyes"><b>Send it to Elena Costa at Halden Tools?</b><span className="sm">Nothing leaves until you say yes</span><div><Button dark>Send for signature</Button><Button>Ask for a change</Button></div></div>
+    <div className="miniyes"><b>Send it to Elena Costa at Halden Tools?</b><span className="sm">Nothing leaves until you say yes</span><div><Button dark>Yes, send it</Button><Button>Ask for a change</Button></div></div>
   </>
 );
 

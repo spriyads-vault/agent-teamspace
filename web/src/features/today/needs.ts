@@ -1,15 +1,16 @@
 /** Finds what waits for this person, most urgent first. */
 import { capital, firstName } from '../../lib/words';
+import type { Record as WorkRecord } from '../../api/Record';
 import type { IconName } from '../../ui/icon';
 import { agreements, code } from '../shell/numbers';
-import { dueOf, isWaiting, ofKind, type Desk } from '../shell/desk';
+import { dueOf, isWaiting, ofKind, type Desk, type Of } from '../shell/desk';
 
-export interface Need { key: string; icon: IconName; title: string; why: string; due: string; button: string; open: () => void }
+export interface Need { key: string; icon: IconName; title: string; why: string; due: string; button: string; open: () => void; mail?: WorkRecord & { work: Of<'mail'> } }
 
 export function needs(d: Desk): Need[] {
   const mails: Need[] = ofKind(d.work, 'mail').filter((r) => !r.work.sent && /^(Due|Overdue)/.test(dueOf(r.work))).map((r) => ({
     key: r.id, icon: 'mail', title: r.work.task || `Answer ${firstName(r.work.name)}`, why: r.work.reply ? 'A reply is ready to read' : r.work.why,
-    due: capital(dueOf(r.work).replace(/^Due /, '')), button: r.work.reply ? 'Read reply' : 'Open', open: () => d.open('emails', r.id),
+    due: capital(dueOf(r.work).replace(/^Due /, '')), button: r.work.reply ? 'Read reply' : 'Open', open: () => d.open('emails', r.id), mail: r,
   }));
   const drafts: Need[] = d.drafts.filter(isWaiting).map((a) => ({
     key: a.id, icon: a.kind === 'email' ? 'mail' : 'change', title: a.subject || `Send to ${a.target}`,

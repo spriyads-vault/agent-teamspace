@@ -15,7 +15,7 @@ import { api } from '../../lib/client';
 import { dueWord } from '../../lib/words';
 
 export type ViewName =
-  | 'today' | 'goal' | 'review' | 'decisions' | 'emails' | 'agreements' | 'page' | 'code' | 'outreach' | 'agents';
+  | 'today' | 'rooms' | 'goal' | 'review' | 'decisions' | 'emails' | 'agreements' | 'page' | 'code' | 'outreach' | 'agents';
 export type DialogName =
   | { is: 'search'; words?: string } | { is: 'room'; room?: Room } | { is: 'profile' } | { is: 'notices' } | { is: 'add'; what: AddKind };
 export type AddKind = 'agreement' | 'contact' | 'goal' | 'blocker' | 'move' | 'parked' | 'decision' | 'page' | 'draft';

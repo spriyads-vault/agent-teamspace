@@ -151,10 +151,10 @@ The last reviewer found two repairs that did not hold in real use, and twelve sm
 |---|---|
 | Compiler and Clippy, with unsafe code, panics and unchecked indexes forbidden | no warnings |
 | TypeScript strict and ESLint, with accessibility rules | no warnings |
-| Server tests, most on a real PostgreSQL | 181 passed |
+| Server tests, most on a real PostgreSQL | 182 passed |
 | Web tests | 14 passed |
-| Journeys in a real browser | 6 passed |
-| Every screen against the approved design, light and dark | 86 of 92 pictures differ by at most 0.15% of their points. The rest are explained below |
+| Journeys in a real browser | 9 passed |
+| Every screen of the first look against its design, light and dark | 86 of 92 pictures differ by at most 0.15% of their points. The rest are explained below |
 | Breaking the approval rules and the agent loop on purpose, 95 ways, in round 1 | 77 noticed, 4 not, 14 did not compile |
 | Known unsafe packages, licences (`cargo deny`, `npm audit`) | none |
 | Search for keys in the git history | none |
@@ -164,7 +164,7 @@ One package, `chrono`, was reported as no longer maintained during the work and 
 
 The four breaks that no test noticed: a failed tool not being marked as failed for the model, and three in adding up small token numbers.
 
-These pictures were compared before the app got its present name. After that, only the name on the screens is different.
+These pictures were compared before the app got its present name. The look was then made new in January 2027. Those screens were checked by eye, not point by point.
 
 The six pictures: on a phone, the log in page in the dark breaks its last line in another place (6.4%). Two settings pages show the right name in a menu where the design showed a wrong one (0.5%). The Stop button is round, not oval (0.3%).
 

@@ -69,6 +69,8 @@ async function start(page: Page, name = 'Priya Shah') {
   await page.getByRole('button', { name: 'Skip for now' }).click();
   await expect(page.getByRole('heading', { name: 'Mendwell is ready' })).toBeVisible();
   await page.getByRole('button', { name: 'Open Teamspace' }).click();
+  await expect(page.getByRole('heading', { name: 'Start with your goal' })).toBeVisible();
+  await page.getByRole('button', { name: 'Ask an agent' }).click();
   await expect(page.getByText(`Hello ${name.split(' ')[0] ?? ''}. What needs doing?`)).toBeVisible();
   return email;
 }
@@ -81,9 +83,16 @@ async function join(page: Page, browser: Browser, name: string) {
   await other.getByRole('button', { name: 'Accept the invite' }).click();
   await other.getByLabel('Your name').fill(`${name} Lind`);
   await other.getByRole('button', { name: 'Join Mendwell' }).click();
-  await expect(other.getByRole('button', { name: 'Ask Teamspace' })).toBeVisible();
+  await expect(other.getByRole('button', { name: 'Ask an agent' })).toBeVisible();
   return other;
 }
+/** Opens a page from the bar at the top. */
+const tab = (page: Page, name: string) => page.getByRole('navigation', { name: 'Pages' }).getByRole('button', { name: new RegExp(`^${name}`) }).click();
+/** Opens a room or a person from the list under Rooms. */
+const room = async (page: Page, name: string | RegExp) => {
+  await tab(page, 'Rooms');
+  await page.getByRole('navigation', { name: 'Conversations' }).getByRole('button', { name }).click();
+};
 const say = async (page: Page, text: string) => {
   await page.getByLabel('Message', { exact: true }).fill(text);
   await page.getByLabel('Message', { exact: true }).press('Enter');
@@ -93,7 +102,8 @@ test('from sign up to an approved email', async ({ page }) => {
   const wrong = watch(page);
   await start(page);
   await call(page, 'put', '/connections/anthropic', { key: 'test-key', model: '', base });
-  await page.getByRole('button', { name: 'Decisions' }).first().click();
+  await page.getByRole('button', { name: 'More pages' }).click();
+  await page.getByRole('menuitem', { name: 'Decisions' }).click();
   await page.getByRole('button', { name: 'Save the first one' }).click();
   await page.getByLabel('What you decided').fill('NDAs last two years');
   await page.getByLabel('Why').fill('Partners’ lawyers refuse five');
@@ -123,7 +133,7 @@ test('two people talk, call each other and answer in a thread', async ({ page, b
   const wrong = watch(page);
   await start(page);
   const maya = await join(page, browser, 'Maya');
-  await page.getByRole('button', { name: 'General' }).click();
+  await room(page, 'General');
   await page.getByLabel('Message', { exact: true }).fill('Can you look, @Ma');
   // The keyboard is enough: Enter takes the marked name, and does not send yet.
   await expect(page.getByRole('option', { name: 'Maya' })).toHaveAttribute('aria-selected', 'true');
@@ -132,7 +142,7 @@ test('two people talk, call each other and answer in a thread', async ({ page, b
   await page.getByLabel('Message', { exact: true }).press('Enter');
   await expect(maya.locator('.toast')).toContainText('Priya mentioned you');
   await expect(maya.getByRole('button', { name: 'For you 1 new' })).toBeVisible();
-  await maya.getByRole('button', { name: /General/ }).click();
+  await room(maya, /General/);
   await maya.locator('.message', { hasText: 'Can you look' }).hover();
   await maya.getByRole('button', { name: 'Reply', exact: true }).click();
   await say(maya, 'Yes, after lunch');
@@ -156,7 +166,7 @@ test('two people talk, call each other and answer in a thread', async ({ page, b
   await page.getByRole('button', { name: 'Press again to delete' }).click();
   await expect(maya.locator('.log').getByText('A typo here')).toHaveCount(0);
 
-  await page.getByRole('navigation').getByRole('button', { name: 'Maya' }).click();
+  await room(page, 'Maya');
   await expect(page.getByRole('heading', { name: 'Maya', level: 2 })).toBeVisible();
   await say(page, 'Just for you');
   await expect(maya.getByRole('navigation').getByRole('button', { name: /Priya.*1 new/ })).toBeVisible();
@@ -166,6 +176,7 @@ test('two people talk, call each other and answer in a thread', async ({ page, b
 test('a private room, and words that survive a visit elsewhere', async ({ page, browser }) => {
   await start(page);
   const maya = await join(page, browser, 'Maya');
+  await tab(page, 'Rooms');
   await page.getByRole('button', { name: 'New room' }).click();
   await page.getByLabel('Name').fill('Deal');
   await page.getByText('Only people I pick').click();
@@ -178,6 +189,7 @@ test('a private room, and words that survive a visit elsewhere', async ({ page, 
   await page.getByRole('button', { name: 'General' }).click();
   await page.getByRole('button', { name: 'Deal' }).click();
   await expect(page.getByLabel('Message', { exact: true })).toHaveValue('half a thought');
+  await tab(maya, 'Rooms');
   await expect(maya.getByRole('button', { name: 'Deal' })).toBeVisible();
   await maya.getByRole('button', { name: 'Deal' }).click();
   await maya.getByRole('button', { name: 'People in this room' }).click();
@@ -203,7 +215,7 @@ test('everything a person can add by hand', async ({ page }) => {
   await expect(page.getByRole('rowheader', { name: 'Owen Pryce, Repair Cymru' })).toBeVisible();
   await add('Add an agreement', { Company: 'Halden Tools', 'What it covers': 'Customer data', 'When it is needed': 'Before Friday' }, 'Write it');
   await expect(page.getByRole('heading', { name: 'Halden Tools NDA' })).toBeVisible();
-  await page.getByRole('button', { name: 'Today', exact: true }).click();
+  await tab(page, 'Today');
   await expect(page.getByText('Finish the Halden NDA')).toBeVisible();
   await add('New page', { Title: 'Plan' }, 'Create');
   await page.getByRole('button', { name: 'Edit', exact: true }).click();
@@ -263,6 +275,7 @@ test('a group talks, an outsider sees nothing, and an agent answers everyone', a
   await start(page);
   await call(page, 'put', '/connections/anthropic', { key: 'test-key', model: '', base });
   const [maya, tom, ines] = [await join(page, browser, 'Maya'), await join(page, browser, 'Tom'), await join(page, browser, 'Ines')];
+  await tab(page, 'Rooms');
   await page.getByRole('button', { name: 'New room' }).click();
   await page.getByLabel('Name').fill('Launch team');
   await page.getByText('Only people I pick').click();
@@ -270,7 +283,7 @@ test('a group talks, an outsider sees nothing, and an agent answers everyone', a
   await page.getByRole('checkbox', { name: /Tom/ }).check();
   await page.getByRole('button', { name: 'Create room' }).click();
   for (const p of [maya, tom]) {
-    await p.getByRole('navigation').getByRole('button', { name: /Launch team/ }).click();
+    await room(p, /Launch team/);
     await expect(p.getByRole('heading', { name: 'Launch team' })).toBeVisible();
   }
   const talk: [Page, string][] = [[page, 'Are we ready for Friday?'], [maya, 'Design is ready'], [tom, 'Code needs a day']];
@@ -281,20 +294,60 @@ test('a group talks, an outsider sees nothing, and an agent answers everyone', a
   answers.push(text('Not yet. Tom needs a day.'));
   await say(maya, '@claude are we ready?');
   for (const p of [page, maya, tom]) await expect(p.locator('.log').getByText('Not yet. Tom needs a day.')).toBeVisible();
+  await tab(ines, 'Rooms');
   await expect(ines.getByRole('button', { name: /Launch team/ })).toHaveCount(0);
 
-  await maya.getByRole('navigation').getByRole('button', { name: 'Tom' }).click();
+  await room(maya, 'Tom');
   await expect(maya.getByRole('heading', { name: 'Tom', level: 2 })).toBeVisible();
   await say(maya, 'Only for you');
-  await tom.getByRole('navigation').getByRole('button', { name: /Maya/ }).click();
+  await room(tom, /Maya/);
   await expect(tom.locator('.log').getByText('Only for you')).toBeVisible();
   await expect(page.getByText('Only for you')).toHaveCount(0);
+});
+
+test('Today shows the words that leave, and a phone can reach every page', async ({ page }) => {
+  const wrong = watch(page);
+  await start(page);
+  const mail = { kind: 'mail', name: 'Jonas Weber', org: '', address: 'jonas@fieldstone.example', subject: 'Numbers', preview: '', body: 'Could you send them?', why: 'He asked', due: 'Due tonight', task: 'Send Jonas the numbers', reply: { base: 'Hi Jonas, here they are.', short: 'Here.', warm: 'Hello Jonas!' }, doc: null, sent: false };
+  await call(page, 'post', '/work', mail);
+  await expect(page.getByRole('heading', { name: 'Send Jonas the numbers', level: 1 })).toBeVisible();
+  await expect(page.getByRole('region', { name: 'The reply' })).toHaveText('Hi Jonas, here they are.');
+  // Words changed under Emails are the ones shown and sent from Today.
+  await page.getByRole('button', { name: 'Edit', exact: true }).click();
+  await page.getByLabel('Prepared reply').fill('Hi Jonas, my own words.');
+  await tab(page, 'Today');
+  await expect(page.getByRole('region', { name: 'The reply' })).toHaveText('Hi Jonas, my own words.');
+  const sent = page.waitForRequest((r) => r.url().endsWith('/send'));
+  await page.getByRole('button', { name: 'Send reply' }).click();
+  expect((await sent).postDataJSON()).toEqual({ body: 'Hi Jonas, my own words.' });
+  await expect(page.getByText('Connect your email in Settings first')).toBeVisible();
+
+  // The notes of a chart stay hidden until someone points at it.
+  const day = new Date().toISOString().slice(0, 8);
+  for (const on of [`${day}01`, `${day}02`]) await call(page, 'post', '/work', { kind: 'contact', name: 'Owen', org: '', group: 'Leads', stage: 'sent', on, accepted_on: null, note_ready: false });
+  await page.getByRole('button', { name: 'More pages' }).click();
+  await page.getByRole('menuitem', { name: 'Outreach' }).click();
+  await expect(page.locator('.chart .tip').first()).toBeAttached();
+  await expect(page.locator('.chart .tip:visible')).toHaveCount(0);
+
+  await page.setViewportSize({ width: 390, height: 844 });
+  // On a phone the chat covers everything, so it can always be closed.
+  await page.getByRole('button', { name: 'Close chat' }).click();
+  await room(page, 'General');
+  for (const name of ['Emails', 'Agreements', 'Code', 'Agents', 'Today']) {
+    await tab(page, name);
+    await expect(page.locator('.stage h1')).toBeVisible();
+    await expect(page.getByRole('region', { name: 'Chat' })).toHaveCount(0);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth), name).toBeLessThanOrEqual(390);
+  }
+  expect(wrong).toEqual([]);
 });
 
 test('every settings page opens, in the light and in the dark', async ({ page }) => {
   const wrong = watch(page);
   await start(page);
-  await page.getByRole('link', { name: 'Settings' }).click();
+  await page.getByRole('button', { name: 'Your menu' }).click();
+  await page.getByRole('menuitem', { name: 'Settings' }).click();
   for (const name of ['Profile', 'Appearance', 'Notifications', 'Security', 'Company', 'People', 'Agents', 'Connected apps', 'Usage', 'Billing', 'Data and privacy', 'Activity log']) {
     await page.getByRole('navigation').getByRole('link', { name, exact: true }).click();
     await expect(page.locator('.set h1')).toBeVisible();

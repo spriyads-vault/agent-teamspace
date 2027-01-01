@@ -1,12 +1,13 @@
 /** The day at a glance: what needs you, then how things are going. */
-import { capital, inWords, longDay, monthName, percent, plural, weekday } from '../../lib/words';
+import { capital, inWords, longDay, monthName, percent, plural } from '../../lib/words';
 import { ACCEPTED, Columns, Key, SENT, Totals } from '../../ui/charts';
-import { Icon, Tile } from '../../ui/icon';
-import { Bar, Empty, Head, Numbers, Panel, SeeAll, Steps, View } from '../../ui/panel';
+import { Tile } from '../../ui/icon';
+import { Bar, Numbers, Panel, SeeAll, Steps, View } from '../../ui/panel';
 import { agentName } from '../../ui/robot';
 import { progress } from '../agents/progress';
 import { agreements, code, compared, goalPoints, outreach, shortWeekday, unitTitle } from '../shell/numbers';
 import { ofKind, useDesk } from '../shell/desk';
+import { First } from './first';
 import { needs } from './needs';
 
 export function Today() {
@@ -25,12 +26,31 @@ export function Today() {
   const working = d.runs.filter((r) => r.title && ['queued', 'working'].includes(r.status)).reverse();
   const hasGoal = workspace.goal_target > 0;
   const quiet = d.items.length === 0 && o.month.length === 0 && a.all.length === 0;
+  const beside = all.slice(1, 3);
   return (
-    <View>
-      <Head title={all.length === 0 ? 'Nothing needs you' : `${capital(inWords(all.length))} ${plural(all.length, 'thing needs', 'things need')} you`} lead={`${weekday(now)} ${longDay(now)}`} />
-      {all.length > 0 && (
-        <ul className="needs panel">
-          {all.map((n) => (
+    <View className="today">
+      <div className="blocks">
+        <First all={all} />
+        {(beside.length > 0 || hasGoal) && (
+          <div className="nextblocks">
+            {beside.map((n) => (
+              <section key={n.key} className="block">
+                <h2>{n.title}</h2><p>{[n.why, n.due !== 'No date' && n.due].filter(Boolean).join('. ')}</p>
+                <div><button type="button" className="quiet" onClick={n.open}>{n.button}</button></div>
+              </section>
+            ))}
+            {beside.length < 2 && hasGoal && (
+              <section className="block">
+                <h2>{workspace.goal}</h2><p>{moves > 0 ? `${capital(inWords(moves))} ${plural(moves, 'move is', 'moves are')} ready for your yes` : 'No move waits for you'}</p>
+                <div><button type="button" className="quiet" onClick={() => d.open('goal')}>Open the goal</button></div>
+              </section>
+            )}
+          </div>
+        )}
+      </div>
+      {all.length > 3 && (
+        <ul className="needs panel" aria-label="Also waiting for you">
+          {all.slice(3).map((n) => (
             <li key={n.key}>
               <Tile name={n.icon} />
               <div className="grow"><div className="med">{n.title}</div><div className="sm">{n.why}</div></div>
@@ -40,14 +60,17 @@ export function Today() {
           ))}
         </ul>
       )}
-      {hasGoal && (
-        <button type="button" className="goalcard panel" onClick={() => d.open('goal')}>
-          <Icon name="goal" size={20} />
-          <span><b>{workspace.goal}</b><span className="sm">{moves > 0 ? `${capital(inWords(moves))} ${plural(moves, 'move is', 'moves are')} ready for your yes` : 'No move waits for you'}</span></span>
-          <Bar part={percent(workspace.goal_done, workspace.goal_target)} size="eight" /><b>{workspace.goal_done} of {workspace.goal_target}</b>
-        </button>
+      {(hasGoal || working.length > 0) && (
+        <div className="strip">
+          {hasGoal && (
+            <button type="button" onClick={() => d.open('goal')} aria-label={`Goal: ${workspace.goal}, ${workspace.goal_done} of ${workspace.goal_target}`}>
+              <strong>{workspace.goal_done}</strong><span className="grow"><b>of {workspace.goal_target} {workspace.goal_unit}</b><Bar part={percent(workspace.goal_done, workspace.goal_target)} /></span>
+            </button>
+          )}
+          {working.slice(0, 3).map((r) => <div key={r.id}><b>{agentName(r.agent)}</b><span className="mut">{r.title}</span></div>)}
+        </div>
       )}
-      {quiet && !hasGoal ? <Start /> : (
+      {(!quiet || hasGoal) && (
         <>
           <Numbers
             all={[
@@ -73,15 +96,5 @@ export function Today() {
         </>
       )}
     </View>
-  );
-}
-
-/** For a company that has just started. */
-function Start() {
-  const d = useDesk();
-  return (
-    <Empty title="Start with your goal" action={<button type="button" className="main" onClick={() => d.show({ is: 'add', what: 'goal' })}>Set your goal</button>}>
-      Say what you want to reach and by when. Then connect GitHub or your email in Settings, and what needs you appears here.
-    </Empty>
   );
 }

@@ -16,7 +16,7 @@ const EXPRESSIONS: [string, number][] = [
   ['M11.500 13l1.500 4.500M20.500 13l1.500 4.500', 3],
   ['M10.500 15.500h11', 4.4],
 ];
-export const COLOURS = ['#257de1', '#2a5690', '#5c6f88', '#6f9fd8', '#8494a7', '#3e5c85'];
+export const COLOURS = ['#0d5e47', '#c2476b', '#3f6f9f', '#8a5a2b', '#5b6b64', '#6a4f94'];
 const COUNT = 6;
 
 /** The three choices, saved as one number: shape + 6 × expression + 36 × colour. */

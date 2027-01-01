@@ -1,4 +1,4 @@
-/** The conversation in the middle: messages, answers and the box to write in. */
+/** A conversation: messages, answers and the box to write in. */
 import { useEffect, useLayoutEffect, useRef, useState, type RefObject } from 'react';
 import type { Message } from '../../api/Message';
 import type { Room } from '../../api/Room';
@@ -17,8 +17,9 @@ import { Composer } from './composer';
 import { PAGE, merge, remove, replace, type Log } from './log';
 import { Turn } from './turn';
 
-/** `start` is a thread to open at once, from a notice. */
-export function Chat({ room, hidden, start }: { room: Room; hidden: boolean; start: string | null }) {
+/** `start` is a thread to open at once, from a notice. `close` is there when it
+ *  stands beside the work. */
+export function Chat({ room, start, close }: { room: Room; start: string | null; close: (() => void) | null }) {
   const d = useDesk();
   const me = d.start.person;
   const online = useOnline();
@@ -44,9 +45,9 @@ export function Chat({ room, hidden, start }: { room: Room; hidden: boolean; sta
   useLayoutEffect(toEnd, [log.all.length, active.length]);
 
   const last = log.all[log.all.length - 1]?.seq;
-  // A message is read when a person can see it: not in a tab in the
-  // background, and not while a phone shows the other half.
-  const seen = useSeen(box, hidden);
+  // A message is read when a person can see it, so not in a tab in the
+  // background.
+  const seen = useSeen(box);
   useEffect(() => {
     if (seen && last !== undefined && room.joined) void api('POST', `/rooms/${room.id}/read`, { seq: last }).catch(() => undefined);
   }, [seen, last, room.id, room.joined]);
@@ -76,7 +77,7 @@ export function Chat({ room, hidden, start }: { room: Room; hidden: boolean; sta
   const away = threadRoot && !log.all.some((m) => m.id === threadRoot.id) ? threadRoot : null;
 
   return (
-    <section className={hidden ? 'chat off' : 'chat'} aria-label="Chat">
+    <section className={close ? 'chat beside' : 'chat'} aria-label="Chat">
       <header>
         <h2>{other ? firstName(other.name) : room.name}</h2><p className="cut">{online ? about : 'You are offline. Trying again…'}</p>
         {(room.kind === 'private' || room.kind === 'open') && (
@@ -84,6 +85,7 @@ export function Chat({ room, hidden, start }: { room: Room; hidden: boolean; sta
             {inside.slice(0, 4).map((p) => <Robot key={p.id} face={p.face} size={22} />)}<Icon name="plus" size={15} />
           </button>
         )}
+        {close && <button type="button" className="round" aria-label="Close chat" onClick={close}><Icon name="close" size={18} /></button>}
       </header>
       <div ref={box} className="log thin" role="log" aria-live="off" onScroll={(e) => { const t = e.currentTarget; near.current = t.scrollHeight - t.scrollTop - t.clientHeight < 80; }}>
         <Wrong>{error ?? more.error}</Wrong>
@@ -109,7 +111,7 @@ function news(m: Message | undefined, d: Desk, me: string): string {
 }
 
 /** Is this part of the page in front of the person right now? */
-function useSeen(box: RefObject<HTMLElement | null>, hidden: boolean): boolean {
+function useSeen(box: RefObject<HTMLElement | null>): boolean {
   const [seen, setSeen] = useState(false);
   useEffect(() => {
     // An element that is not shown has no place on the page.
@@ -118,7 +120,7 @@ function useSeen(box: RefObject<HTMLElement | null>, hidden: boolean): boolean {
     document.addEventListener('visibilitychange', look);
     addEventListener('resize', look);
     return () => { document.removeEventListener('visibilitychange', look); removeEventListener('resize', look); };
-  }, [box, hidden]);
+  }, [box]);
   return seen;
 }
 

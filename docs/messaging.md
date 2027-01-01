@@ -53,7 +53,7 @@ What you hear about is separate from how you hear it. That is the main lesson th
 | An agent stopped at a decision | A decision is in danger |
 
 - One message makes at most one notice for each person, and never one for yourself.
-- **For you** in the sidebar shows while something is unread, and lists the newest 50.
+- **For you** in the top bar shows while something is unread, and lists the newest 50.
 - **Each room** has its own choice: every message, only your name, or nothing. You find it under the plus button at the top of the room.
 - You see it in the app. If you look at something else, your browser shows it, once you allow that. Notices for the same room replace each other.
 - **Quiet hours** hold everything back except an agent that waits for you.
