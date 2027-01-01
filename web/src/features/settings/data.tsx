@@ -1,6 +1,7 @@
 /** Taking your data with you, and what agents may see. */
 import { useState } from 'react';
 import { api, messageOf } from '../../lib/client';
+import { saveFile } from '../../lib/save';
 import { Field, Segments, Switch } from '../../ui/controls';
 import { Dialog } from '../../ui/dialog';
 import { Head, Panel } from '../../ui/panel';
@@ -17,11 +18,7 @@ export function DataPrivacy() {
     say('Collecting everything. This can take a minute.');
     try {
       const all = await api('GET', '/export');
-      const link = document.createElement('a');
-      link.href = URL.createObjectURL(new Blob([JSON.stringify(all, null, 2)], { type: 'application/json' }));
-      link.download = `${name.toLowerCase().replace(/[^a-z0-9]+/g, '-')}.json`;
-      link.click();
-      URL.revokeObjectURL(link.href);
+      saveFile(`${name.toLowerCase().replace(/[^a-z0-9]+/g, '-')}.json`, new Blob([JSON.stringify(all, null, 2)], { type: 'application/json' }));
       say('Your export is saved.');
     } catch (e) {
       say(messageOf(e));

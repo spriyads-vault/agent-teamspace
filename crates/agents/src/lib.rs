@@ -166,6 +166,8 @@ impl ToolAnswer {
 pub trait Desk: Send + Sync {
     /// Runs one tool. `trust` says how far this run can be trusted by now.
     async fn use_tool(&self, name: &str, input: &Value, trust: Trust) -> ToolAnswer;
+    /// Writes down that the model asked for a tool it may not use now.
+    async fn refused(&self, name: &str);
     /// Records tokens. False means the company's limit is reached.
     async fn spent(&self, used: Used) -> bool;
     /// False means a person pressed Stop, or another server took over.
@@ -261,10 +263,16 @@ pub async fn run(
         for block in &reply.blocks {
             let Block::Call { id, name, input } = block else { continue };
             let answer = match tools.iter().find(|t| t.name == name) {
-                None => ToolAnswer::failed("There is no such tool."),
-                Some(t) if !trust.allows(t.power) => ToolAnswer::failed(
-                    "Refused. This run has read text from outside the company, so it may not change existing work. Suggest the change to the person instead.",
-                ),
+                None => {
+                    desk.refused(name).await;
+                    ToolAnswer::failed("There is no such tool.")
+                }
+                Some(t) if !trust.allows(t.power) => {
+                    desk.refused(name).await;
+                    ToolAnswer::failed(
+                        "Refused. This run has read text from outside the company, so it may not change existing work. Suggest the change to the person instead.",
+                    )
+                }
                 // Pressing Stop also stops tools the model has already asked for.
                 Some(_) if !desk.may_continue().await => return Err(RunError::Stopped),
                 Some(_) if halt.is_some() => ToolAnswer::failed("Not run, because the work was stopped."),

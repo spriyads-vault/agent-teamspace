@@ -12,6 +12,7 @@ pub mod limits;
 pub mod live;
 mod mail;
 pub mod models;
+pub mod rules;
 pub mod worker;
 
 use std::sync::Arc;

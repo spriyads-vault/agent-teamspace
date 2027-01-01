@@ -65,11 +65,11 @@ The web app keeps a list of what each screen shows, and loads it again when [the
 | `POST` | `/api/runs/{id}/stop` | person | Stops it. Only the person who asked |
 | `POST` | `/api/runs/{id}/pause` | person | Pauses it. Also admins |
 | `POST` | `/api/runs/{id}/resume` | person | Starts it again, as the person who asked |
-| `GET` | `/api/actions` | person | Your drafts |
+| `GET` | `/api/actions` | person | Your drafts. For admins, also drafts that ask for a second yes |
 | `POST` | `/api/actions` | person | Creates a draft |
 | `PUT` | `/api/actions/{id}` | person | Changes it, and removes any yes |
-| `POST` | `/api/actions/{id}/approve` | person | Approves. Send the exact text you show, or it answers 409 |
-| `POST` | `/api/actions/{id}/reject` | person | Rejects, or takes a yes back before it leaves |
+| `POST` | `/api/actions/{id}/approve` | person | Approves. Send the exact text you show, or it answers 409. The status is then `approved`, or `asked` if an admin must say yes too. Admins use the same address for the second yes |
+| `POST` | `/api/actions/{id}/reject` | person | Rejects, or takes a yes back before it leaves. An admin's no gives the draft back to its writer |
 | `POST` | `/api/actions/{id}/check` | person | Asks a second agent to read it |
 | `GET` | `/api/docs` | person | Pages you can see |
 | `POST` | `/api/docs` | person | Creates a private page |
@@ -91,13 +91,14 @@ The web app keeps a list of what each screen shows, and loads it again when [the
 | `GET` | `/api/items` | person | GitHub and GitLab issues and changes |
 | `GET` | `/api/search` | person | `?q=` words. Quotes, `or` and `-` work |
 | `PUT` | `/api/workspace` | admin | Name, goal, token limit and favourite agent |
-| `PUT` | `/api/workspace/prefs` | admin | Changes only the choices you send, such as limits |
+| `PUT` | `/api/workspace/prefs` | admin | Changes only the choices you send, such as limits. `rules` holds stricter choices, such as `{"role:member":{"send":"admin"}}` |
 | `GET` | `/api/connections` | admin | What is connected. Never the keys |
 | `PUT` | `/api/connections/{kind}` | admin | Connects: `anthropic`, `openai`, `xai`, `custom`, `github`, `gitlab`, `email` |
 | `DELETE` | `/api/connections/{kind}` | admin | Disconnects |
 | `GET` | `/api/usage` | person | Tokens and cost, by day. Members see only their own part by person |
 | `GET` | `/api/export` | admin | Everything you can see, in one file |
-| `GET` | `/api/activity` | admin | What people approved and changed |
+| `GET` | `/api/activity` | admin | What people and agents did, 100 lines at a time. `?before=` an id, `?kind=` and `?outcome=` |
+| `GET` | `/api/activity/export` | admin | The newest 50,000 lines, for a spreadsheet |
 | `GET` | `/api/live` | person | The live stream |
 
 ## Work from your own scripts

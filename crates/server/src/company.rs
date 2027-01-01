@@ -30,9 +30,11 @@ use uuid::Uuid;
 
 use crate::{
     Shared,
+    api::say_yes,
     auth::{InviteMade, Me, clean_email, make_invite},
     error::{Answer, ApiError},
     models::{Secret, agent_name},
+    rules,
 };
 
 pub fn routes() -> Router<Shared> {
@@ -56,19 +58,6 @@ pub fn routes() -> Router<Shared> {
         .route("/notices", get(notices))
         .route("/notices/read", post(read_notices))
         .route("/mailbox", put(connect_mailbox).delete(disconnect_mailbox))
-}
-
-/// What the owner lets every agent do. Sending and paying always wait for a
-/// person, so the only choices there are "ask" and "never".
-#[must_use]
-pub fn may_use(prefs: &Value, tool: &str) -> bool {
-    let choice = match tool {
-        "search" | "read_page" => "read",
-        "create_page" | "edit_page" | "suggest_decision" => "write",
-        "draft_email" | "draft_code_item" => "send",
-        _ => return true,
-    };
-    prefs.pointer(&format!("/agents/{choice}")).and_then(Value::as_str) != Some("never")
 }
 
 /// The most an agent may cost in a month, in pounds.
@@ -372,7 +361,7 @@ async fn send_mail(me: Me, Path(id): Path<Uuid>, Json(f): Json<SendReply>) -> An
     me.at_most("approve", 60, Duration::from_secs(60))?;
     let mut s = me.scope().await?;
     let mut mail = s.hold_work(id).await?.work;
-    let Work::Mail { address, subject, sent: sent @ false, .. } = &mut mail else {
+    let Work::Mail { address, subject, reply, sent: sent @ false, .. } = &mut mail else {
         return Err(ApiError::bad("This email was already answered."));
     };
     *sent = true;
@@ -390,6 +379,8 @@ async fn send_mail(me: Me, Path(id): Path<Uuid>, Json(f): Json<SendReply>) -> An
             body: &f.body,
             run: None,
             read_outside: false,
+            // Changing a prepared reply does not make it a person's own.
+            agent: reply.is_some().then_some(rules::PREPARED),
         };
         let a = s.add_action(&new).await?;
         let seen = Draft {
@@ -399,9 +390,7 @@ async fn send_mail(me: Me, Path(id): Path<Uuid>, Json(f): Json<SendReply>) -> An
             subject: title,
             body: f.body,
         };
-        s.approve_action(a.id, &seen.fingerprint()).await?;
-        s.note("agents", "approved an email").await?;
-        s.tell(Event::Actions { person: me.id.0 }).await?;
+        say_yes(&mut s, &me, &a, &seen).await?;
     }
     s.save_work(id, &mail).await?;
     done(s, Event::Work).await
@@ -476,6 +465,7 @@ async fn save_company_prefs(me: Me, Json(v): Json<Value>) -> Answer<Value> {
     if ["send", "pay"].iter().any(|k| v.pointer(&format!("/agents/{k}")).and_then(Value::as_str) == Some("always")) {
         return Err(ApiError::bad("Sending and paying always wait for a person's yes."));
     }
+    rules::check(&v)?;
     let mut s = me.scope().await?;
     s.save_company_prefs(&v).await?;
     s.note("security", "changed what agents may do or spend").await?;
@@ -572,11 +562,7 @@ mod tests {
 
     #[test]
     fn agents_keep_to_what_the_owner_chose() {
-        let p = json!({"agents": {"send": "never", "read": "always"}, "limits": {"claude": 50, "grok": 0}});
-        assert!(!may_use(&p, "draft_email"));
-        assert!(may_use(&p, "search"));
-        assert!(may_use(&p, "create_page"));
-        assert!(may_use(&json!({}), "draft_email"));
+        let p = json!({"limits": {"claude": 50, "grok": 0}});
         assert_eq!((limit(&p, "claude"), limit(&p, "grok"), limit(&p, "chatgpt")), (Some(50), None, None));
     }
 }

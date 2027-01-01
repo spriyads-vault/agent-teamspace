@@ -55,7 +55,7 @@ export function CardView({ card }: { card: Card }) {
     }
     case 'draft': {
       const a = d.drafts.find((x) => x.id === card.id);
-      const state = a?.status === 'waiting' ? 'waits for your yes' : (a?.status ?? '');
+      const state = a?.status === 'waiting' ? 'waits for your yes' : a?.status === 'asked' ? 'waits for an admin' : (a?.status ?? '');
       return a ? <Row icon={<Tile name="mail" />} title={a.subject || a.target} sub={`To ${a.target}, ${state}`} open={() => d.open('emails', a.id)} /> : null;
     }
     case 'item': {

@@ -1,12 +1,13 @@
 //! What the web app can ask for. Every handler that takes [`Me`] needs a
 //! signed-in person, and reads through that person's scope.
 
-use std::time::Duration;
+use std::{collections::HashMap, time::Duration};
 
 use axum::{
     Json, Router,
     extract::{Path, Query},
-    http::StatusCode,
+    http::{StatusCode, header},
+    response::IntoResponse,
     routing::{get, post, put},
 };
 use serde::{Deserialize, Serialize};
@@ -18,10 +19,12 @@ use teamspace_store::{
     actions::{Action, NewAction},
     knowledge::{Decision, Doc, Hit, Item, Writer},
     live::Event,
+    notices::NewNotice,
     rooms::{Message, Room},
     runs::{Run, Step, UsageRow},
-    settings::{Activity, Connection, Mine, Person, Profile, Workspace},
+    settings::{Activity, Connection, Lines, Mine, Person, Profile, Workspace},
 };
+use time::{UtcOffset, format_description::well_known::Rfc3339};
 use ts_rs::TS;
 use uuid::Uuid;
 
@@ -33,6 +36,7 @@ use crate::{
     error::{Answer, ApiError},
     live,
     models::{self, AGENTS, Secret},
+    rules::{self, Rule},
 };
 
 const MINUTE: Duration = Duration::from_secs(60);
@@ -86,6 +90,7 @@ pub fn routes() -> Router<Shared> {
         .route("/connections/{kind}", put(connect).delete(disconnect))
         .route("/usage", get(usage))
         .route("/activity", get(activity))
+        .route("/activity/export", get(activity_file))
         .route("/live", get(live::stream))
         .merge(company::routes())
 }
@@ -458,6 +463,7 @@ async fn create_action(me: Me, Json(f): Json<NewDraft>) -> Answer<Action> {
             body: &t.body,
             run: None,
             read_outside: false,
+            agent: None,
         })
         .await?;
     changed(&me, s).await?;
@@ -471,10 +477,77 @@ async fn changed(me: &Me, mut s: teamspace_store::Scope) -> Result<(), ApiError>
 
 async fn edit_action(me: Me, Path(id): Path<Uuid>, Json(f): Json<DraftText>) -> Answer<Action> {
     let mut s = me.scope().await?;
-    check_target(s.action(id).await?.draft()?.kind, &f.target)?;
+    let old = s.action(id).await?;
+    check_target(old.draft()?.kind, &f.target)?;
     let a = s.edit_action(id, &f.target, &f.subject, &f.body).await?;
+    if old.status == "asked" {
+        tell_admins(&mut s, a.owner_id).await?;
+    }
     changed(&me, s).await?;
     Ok(Json(a))
+}
+
+/// The screens of owners and admins show what waits for them.
+async fn tell_admins(s: &mut teamspace_store::Scope, writer: Uuid) -> Result<(), ApiError> {
+    for p in admins(s, writer).await? {
+        s.tell(Event::Actions { person: p }).await?;
+    }
+    Ok(())
+}
+
+async fn admins(s: &mut teamspace_store::Scope, writer: Uuid) -> Result<Vec<Uuid>, ApiError> {
+    let all = s.people().await?;
+    Ok(all.iter().filter(|p| !p.removed && p.role != "member" && p.id != writer).map(|p| p.id).collect())
+}
+
+/// Records the writer's own yes. Where the company asks for a second one, the
+/// draft waits for an owner or admin instead of going out.
+pub async fn say_yes(s: &mut teamspace_store::Scope, me: &Me, a: &Action, seen: &Draft) -> Result<Action, ApiError> {
+    let rule = rules::for_draft(s, a).await?;
+    if rule == Rule::Never {
+        return Err(ApiError::bad("Your company does not let agents write what you send. Write it yourself instead."));
+    }
+    let a = s.approve_action(a.id, &seen.fingerprint(), rule == Rule::Admin).await?;
+    if rule == Rule::Admin {
+        s.note("agents", &format!("asked for a second yes for {}", what_left(&a))).await?;
+        let title = format!("{} needs your yes", my_name(me, s).await?);
+        // The words stay in the draft, which closes again after the answer.
+        let body = "Something an agent wrote is ready to go out.";
+        let link = format!("emails/{}", a.id);
+        for p in admins(s, a.owner_id).await? {
+            s.notify(p, &NewNotice { kind: "approval", title: &title, body, link: &link, about: None }).await?;
+        }
+        tell_admins(s, a.owner_id).await?;
+    } else {
+        s.note("agents", &format!("approved {}", what_left(&a))).await?;
+    }
+    s.tell(Event::Actions { person: me.id.0 }).await?;
+    Ok(a)
+}
+
+/// The answer of an owner or admin to somebody else's draft. They can read it
+/// only while it asks, and the change is made as its writer, in one step with
+/// the line in the log.
+async fn second_answer(me: &Me, a: &Action, yes: Option<&Draft>) -> Result<Action, ApiError> {
+    me.must_be_admin()?;
+    let mut s = me.app.store.scope(me.ws, PersonId(a.owner_id)).await?;
+    let name = s.person_by_id(me.id.0).await?.name;
+    let (new, did, title) = if let Some(seen) = yes {
+        if rules::for_draft(&mut s, a).await? == Rule::Never {
+            return Err(ApiError::bad("The company's rules do not allow this any more."));
+        }
+        (s.second_yes(a.id, me.id, &seen.fingerprint()).await?, "gave the second yes for", "said yes to your draft")
+    } else {
+        (s.second_no(a.id).await?, "said no to", "said no to your draft")
+    };
+    s.note_about(me.id.0, &format!("{did} {}", what_left(a)), "done").await?;
+    let (title, link) = (format!("{name} {title}"), format!("emails/{}", a.id));
+    s.notify(a.owner_id, &NewNotice { kind: "approval", title: &title, body: &a.subject, link: &link, about: None })
+        .await?;
+    s.tell(Event::Actions { person: a.owner_id }).await?;
+    tell_admins(&mut s, a.owner_id).await?;
+    s.commit().await?;
+    Ok(new)
 }
 
 /// The yes covers what the person saw, so their screen sends it back. If the
@@ -482,17 +555,29 @@ async fn edit_action(me: Me, Path(id): Path<Uuid>, Json(f): Json<DraftText>) -> 
 async fn approve(me: Me, Path(id): Path<Uuid>, Json(f): Json<DraftText>) -> Answer<Action> {
     me.at_most("approve", 60, MINUTE)?;
     let mut s = me.scope().await?;
-    let kind = s.action(id).await?.draft()?.kind;
-    let seen = Draft { owner: PersonId(me.id.0), kind, target: f.target, subject: f.subject, body: f.body };
-    let a = s.approve_action(id, &seen.fingerprint()).await?;
-    s.note("agents", &format!("approved {}", what_left(&a))).await?;
-    changed(&me, s).await?;
+    let a = s.action(id).await?;
+    let (owner, kind) = (PersonId(a.owner_id), a.draft()?.kind);
+    let seen = Draft { owner, kind, target: f.target, subject: f.subject, body: f.body };
+    if owner != me.id {
+        drop(s);
+        return Ok(Json(second_answer(&me, &a, Some(&seen)).await?));
+    }
+    let a = say_yes(&mut s, &me, &a, &seen).await?;
+    s.commit().await?;
     Ok(Json(a))
 }
 
 async fn reject(me: Me, Path(id): Path<Uuid>) -> Answer<Action> {
     let mut s = me.scope().await?;
+    let old = s.action(id).await?;
+    if old.owner_id != me.id.0 {
+        drop(s);
+        return Ok(Json(second_answer(&me, &old, None).await?));
+    }
     let a = s.reject_action(id).await?;
+    if old.status == "asked" {
+        tell_admins(&mut s, a.owner_id).await?;
+    }
     changed(&me, s).await?;
     Ok(Json(a))
 }
@@ -829,9 +914,47 @@ async fn usage(me: Me) -> Answer<Usage> {
     Ok(Json(Usage { limit: s.workspace().await?.monthly_tokens, used: s.tokens_this_month().await?, month, rows }))
 }
 
-async fn activity(me: Me) -> Answer<Vec<Activity>> {
+#[derive(Deserialize)]
+pub struct WhichLines {
+    before: Option<i64>,
+    kind: Option<String>,
+    outcome: Option<String>,
+}
+
+async fn activity(me: Me, Query(q): Query<WhichLines>) -> Answer<Vec<Activity>> {
     me.must_be_admin()?;
-    Ok(Json(me.scope().await?.activity().await?))
+    let lines = Lines { before: q.before, kind: q.kind.as_deref(), outcome: q.outcome.as_deref() };
+    Ok(Json(me.scope().await?.activity(&lines, 100).await?))
+}
+
+/// The newest lines as a file for a spreadsheet, up to this many.
+const MOST_LINES: i64 = 50_000;
+
+async fn activity_file(me: Me) -> Result<impl IntoResponse, ApiError> {
+    me.must_be_admin()?;
+    me.at_most("activity-file", 10, MINUTE * 60)?;
+    let mut s = me.scope().await?;
+    let people: HashMap<Uuid, String> = s.people().await?.into_iter().map(|p| (p.id, p.name)).collect();
+    let all = s.activity(&Lines::default(), MOST_LINES).await?;
+    let mut file = String::from("When (UTC),Person,Agent,Kind,What,Outcome\n");
+    for a in &all {
+        let when = a.created_at.to_offset(UtcOffset::UTC).format(&Rfc3339).unwrap_or_default();
+        let who = a.person_id.and_then(|p| people.get(&p)).map_or("", String::as_str);
+        let row = [&when, who, a.agent.as_deref().unwrap_or_default(), &a.kind, &a.what, &a.outcome].map(cell);
+        file.push_str(&row.join(","));
+        file.push('\n');
+    }
+    s.note("security", "downloaded the activity log").await?;
+    s.commit().await?;
+    let name = "attachment; filename=\"activity.csv\"";
+    Ok(([(header::CONTENT_TYPE, "text/csv; charset=utf-8"), (header::CONTENT_DISPOSITION, name)], file))
+}
+
+/// One cell of the file. Names come from people, and a cell that starts with
+/// one of these signs could run as a formula in a spreadsheet.
+fn cell(text: &str) -> String {
+    let guard = if text.starts_with(['=', '+', '-', '@', '\t', '\r']) { "'" } else { "" };
+    format!("\"{guard}{}\"", text.replace('"', "\"\""))
 }
 
 /// What an approval was for. The address of an email stays out of the log,

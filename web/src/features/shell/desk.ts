@@ -68,3 +68,5 @@ export const dueOf = (w: Of<'mail'>) => (w.due_on ? dueWord(w.due_on) : w.due);
 
 /** A draft that still needs its owner. */
 export const isWaiting = (a: Action) => ['waiting', 'failed', 'unsure'].includes(a.status);
+/** Somebody else's draft, which asks you for the second yes. */
+export const asksMe = (d: Desk, a: Action) => a.status === 'asked' && a.owner_id !== d.start.person.id;

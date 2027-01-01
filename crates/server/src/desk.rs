@@ -5,7 +5,7 @@ use async_trait::async_trait;
 use serde_json::Value;
 use teamspace_agents::{Desk, ToolAnswer, Used};
 use teamspace_connectors::{Target, email::is_address};
-use teamspace_core::{ActionKind, PersonId, WorkspaceId, trust::Trust};
+use teamspace_core::{ActionKind, PersonId, Role, WorkspaceId, trust::Trust};
 use teamspace_store::{
     Error, Scope,
     actions::NewAction,
@@ -13,12 +13,14 @@ use teamspace_store::{
     live::Event,
     notices::NewNotice,
     runs::{Card, Source, Spent},
+    settings::Did,
 };
 use uuid::Uuid;
 
 use crate::{
     Shared, company,
     models::{self, agent_name},
+    rules,
     worker::Speaker,
 };
 
@@ -72,6 +74,8 @@ struct Done {
     sources: Vec<Source>,
     /// What to show under the answer.
     card: Option<Card>,
+    /// A rule stopped it, which goes into the activity log as such.
+    blocked: bool,
 }
 impl Done {
     fn card(self, kind: &str, id: impl ToString) -> Self {
@@ -89,10 +93,29 @@ fn sources(hits: &[Hit]) -> Vec<Source> {
         .collect()
 }
 fn done(answer: ToolAnswer, title: &str, detail: impl Into<String>, tell: Option<Event>) -> Done {
-    Done { answer, step: (title.into(), detail.into()), tell, sources: Vec::new(), card: None }
+    Done { answer, step: (title.into(), detail.into()), tell, sources: Vec::new(), card: None, blocked: false }
 }
 fn wrong(why: &str) -> Done {
     done(ToolAnswer::failed(why), "Tried something that did not fit", why, None)
+}
+fn blocked(why: &str) -> Done {
+    Done { blocked: true, ..done(ToolAnswer::failed(why), "Was stopped by a rule", why, None) }
+}
+
+/// For the activity log: what was done, and what was tried. Everyone who runs
+/// the company can read it, so it never says what was found or written.
+fn in_the_log(tool: &str) -> Option<(&'static str, &'static str)> {
+    Some(match tool {
+        "search" => ("searched the company", "tried to search the company"),
+        "read_page" => ("read a page", "tried to read a page"),
+        "create_page" => ("wrote a page", "tried to write a page"),
+        "edit_page" => ("changed a page", "tried to change a page"),
+        "draft_email" => ("prepared an email", "tried to prepare an email"),
+        "draft_code_item" => ("prepared an issue or comment", "tried to prepare an issue or comment"),
+        "suggest_decision" => ("suggested a decision", "tried to suggest a decision"),
+        "stop_for_conflict" => ("stopped at a saved decision", "tried to stop at a saved decision"),
+        _ => return None,
+    })
 }
 
 impl AgentDesk {
@@ -102,8 +125,28 @@ impl AgentDesk {
         s.notify(self.me.0, &NewNotice { kind, title: &title, body, link, about: None }).await
     }
 
+    /// The work is done by now, so a problem with the log only goes to the
+    /// server's own log.
+    async fn write_down(&self, tool: &str, outcome: &str) {
+        let Some((did, tried)) = in_the_log(tool) else { return };
+        let what = if outcome == "done" { did } else { tried };
+        let save = async {
+            let mut s = self.app.work.scope(self.ws, self.me).await?;
+            s.agent_did(&Did { agent: &self.agent, what, outcome }).await?;
+            s.commit().await
+        };
+        if let Err(e) = save.await {
+            tracing::error!(error = %e, tool, outcome, "the activity log could not be written");
+        }
+    }
+
     async fn work(&self, name: &str, v: &Value, trust: Trust) -> Result<Done, Error> {
         let mut s = self.app.work.scope(self.ws, self.me).await?;
+        // Asked again for each tool, so a new rule counts for work under way.
+        let role = Role::parse(&s.person_by_id(self.me.0).await?.role);
+        if !rules::may_use(&s.workspace().await?.prefs, &self.agent, role, name) {
+            return Ok(blocked("The company's rules do not allow this. Tell the person, and do not try another way."));
+        }
         let by = Writer { name: &self.agent, read_outside: trust == Trust::Outside };
         let mine = Some(Event::Actions { person: self.me.0 });
         let d = match name {
@@ -132,7 +175,7 @@ impl AgentDesk {
                 let Ok(id) = arg(v, "id").parse() else { return Ok(wrong("That is not a page id. Search first.")) };
                 let p = s.doc(id).await?;
                 if self.shown_in.is_some() && p.private {
-                    return Ok(wrong("This page is private, and others can read this room."));
+                    return Ok(blocked("This page is private, and others can read this room."));
                 }
                 let trust = if p.read_outside { Trust::Outside } else { Trust::Inside };
                 let mut text = format!(
@@ -171,7 +214,7 @@ Title: {}
                 let old = s.doc(id).await?;
                 let private = old.private;
                 if self.shown_in.is_some() && private {
-                    return Ok(wrong("This page is private, and others can read this room."));
+                    return Ok(blocked("This page is private, and others can read this room."));
                 }
                 if old.body.chars().count() > PAGE {
                     return Ok(wrong("This page is too long for you to replace, because you cannot see all of it."));
@@ -179,7 +222,7 @@ Title: {}
                 // This run may have read private things. Written on a page that
                 // everyone sees, they would no longer be private.
                 if !private && !self.open_room {
-                    return Ok(wrong(
+                    return Ok(blocked(
                         "Everyone can see this page, and this conversation is private. Write your version as a new page, and the person will decide.",
                     ));
                 }
@@ -205,6 +248,7 @@ Title: {}
                     body: arg(v, "body"),
                     run: self.run,
                     read_outside: by.read_outside,
+                    agent: Some(&self.agent),
                 };
                 let made = s.add_action(&a).await?;
                 self.tell_owner(&mut s, "approval", "waits for your yes", a.subject, &format!("emails/{}", made.id))
@@ -236,6 +280,7 @@ Title: {}
                     body: arg(v, "body"),
                     run: self.run,
                     read_outside: by.read_outside,
+                    agent: Some(&self.agent),
                 };
                 let made = s.add_action(&a).await?;
                 self.tell_owner(&mut s, "approval", "waits for your yes", a.subject, &format!("emails/{}", made.id))
@@ -289,6 +334,12 @@ impl Desk for AgentDesk {
             }
             Err(e) => wrong(&e.to_string()),
         };
+        let outcome = match (d.blocked, d.answer.failed) {
+            (true, _) => "blocked",
+            (false, true) => "failed",
+            (false, false) => "done",
+        };
+        self.write_down(name, outcome).await;
         self.speaker.step(self.run, self.room, &d.step.0, &d.step.1, &d.sources).await;
         if let (Some(c), Ok(mut all)) = (d.card, self.cards.lock())
             && !all.contains(&c)
@@ -299,6 +350,10 @@ impl Desk for AgentDesk {
             self.speaker.tell(e).await;
         }
         d.answer
+    }
+
+    async fn refused(&self, name: &str) {
+        self.write_down(name, "blocked").await;
     }
 
     async fn spent(&self, used: Used) -> bool {

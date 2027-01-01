@@ -92,9 +92,10 @@ Teamspace runs in Docker on macOS and Linux. On Windows, use [WSL](https://learn
 
 ## How it keeps you safe
 
-- **A person says yes.** Nothing is sent without approval of that exact text.
+- **A person says yes.** Nothing is sent without approval of that exact text. You can ask for a second yes from an admin.
 - **Companies stay apart.** PostgreSQL checks every row a second time.
-- **Private stays private.** Owners cannot read your email, private rooms or drafts, and agents never read direct messages.
+- **Private stays private.** Owners cannot read your email, private rooms or drafts, and agents never read direct messages. An admin reads a draft only while you ask for their yes.
+- **You set the rules, and see what happened.** Choose what each agent may read, write and send. The log shows what agents did and what was blocked.
 - **Strangers get no power.** Text from outside cannot give an agent new rights.
 - **Costs have a limit.** Enter a model's price, and you see what each agent costs. It stops at the limit you set.
 

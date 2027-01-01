@@ -41,6 +41,7 @@ Two locks, so that one mistake is not enough.
 | Open rooms, shared pages, saved decisions, code items | Everyone in the company |
 | Private rooms and direct messages | People who are in them |
 | Ask Teamspace, drafts, Gmail, notices, private pages, suggestions | One person |
+| A draft whose writer asks for a second yes | Also owners and admins, until one answers |
 | Invites, connections, the activity log | Owners and admins. Never someone's Gmail |
 
 Five tables have no row security. Four are needed before the company is known: `logins`, `sessions`, `links` and `jobs`. The fifth, `message_words`, lets search use an index. Queries take only ids from it. A test fails if a sixth appears.
@@ -66,6 +67,7 @@ sequenceDiagram
 ```
 
 - **The yes covers one text.** The approval holds a SHA-256 fingerprint of the owner, kind, address, subject and body. It lasts 15 minutes. Sending needs a `ReadyToSend` value, and only `Draft::authorise` can make one.
+- **Some texts need two yeses.** If the company asks for it, an owner or admin reads the same words and says yes too. `Draft::authorise_with` checks that both saw this exact text, and that they are two people. Changing a word takes both back.
 - **Nothing goes twice in silence.** Before sending, the draft is marked as sending. If a server stops there, or a service fails without a clear answer, the draft becomes "Please check".
 - **Nothing is lost.** A job is saved with the thing it is about. A worker holds it for two minutes at a time. If the worker stops, another takes over. One worker does only sending, so slow agents cannot delay an approved message. One person can have three jobs running, and where strangers can sign up, one company only half of all workers.
 
@@ -78,6 +80,10 @@ One loop runs them all: ask the model, run the tools it asks for, repeat. A run 
 **A private talk stays private.** In a shared room, agents find only what everyone in that room may see. In a private talk, they cannot write on pages the whole company reads. Direct messages are left out of their search everywhere.
 
 An agent acts as the person who asked, so it never sees more than they do. No tool sends anything.
+
+**The company can be stricter.** In Settings, Agents, an owner or admin chooses what agents may read, write and prepare to send: for every agent, for one agent, and for members or admins. The strictest choice wins. A tool that is not allowed is not offered to the model, is refused if the model asks for it anyway, and a draft is checked again right before it leaves. What a person writes without an agent is theirs to send.
+
+**Everything is written down.** The activity log has one line for each tool an agent used, for whom, and if it was done, blocked or failed. It never holds what was searched, found or written. PostgreSQL lets the app add lines and read them, but not change them, and it can remove them only after a year. Whoever runs the database can still change anything in it.
 
 **Email from strangers** is read one at a time by a request that has one tool, which can only say what the email needs. So one letter cannot change what happens to another, and none can start any work.
 

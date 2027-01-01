@@ -8,7 +8,7 @@ use teamspace_connectors::{
     email::Server,
     gmail::{self, Found, Letter, MailError, Mailbox},
 };
-use teamspace_core::trust::Power;
+use teamspace_core::{Role, trust::Power};
 use teamspace_store::{
     Error,
     live::Event,
@@ -24,7 +24,7 @@ use crate::{
     Shared,
     company::{mailbox_kind, may_spend, warn_of_limit},
     desk::one_line,
-    models,
+    models, rules,
 };
 
 const FIVE_MINUTES: i32 = 300;
@@ -147,8 +147,11 @@ enum Look {
 
 async fn read_one(app: &Shared, job: &Job, l: &Letter, first: bool) -> Result<Look, Error> {
     let mut s = app.work.scope(job.workspace, job.person).await?;
-    let person = s.person_by_id(job.person.0).await?.name;
+    let person = s.person_by_id(job.person.0).await?;
+    let (person, role) = (person.name, Role::parse(&person.role));
     let writing = s.mine().await?.writing;
+    // Where agents may never write what people send, no reply is prepared.
+    let may_reply = rules::may_use(&s.workspace().await?.prefs, rules::PREPARED, role, "draft_email");
     let Ok(Some(c)) = models::choose(&mut s, job.workspace, &app.vault, &app.net, "teamspace", None).await else {
         return Ok(Look::NoModel);
     };
@@ -188,7 +191,9 @@ async fn read_one(app: &Shared, job: &Job, l: &Letter, first: bool) -> Result<Lo
     if v.get("needs").and_then(Value::as_bool) == Some(false) {
         return Ok(Look::Skip);
     }
-    Ok(Look::Keep(Box::new(need(&v))))
+    let found = need(&v);
+    let reply = found.reply.filter(|_| may_reply);
+    Ok(Look::Keep(Box::new(Need { reply, ..found })))
 }
 
 /// "Wednesday 2026-12-30"

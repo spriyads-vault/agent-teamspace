@@ -81,9 +81,28 @@ pub struct Activity {
     /// `people`, `agents` or `security`.
     pub kind: String,
     pub what: String,
+    /// `done`, `blocked` or `failed`.
+    pub outcome: String,
     #[serde(with = "time::serde::rfc3339")]
     #[ts(type = "string")]
     pub created_at: OffsetDateTime,
+}
+
+/// A line for the log about an agent.
+pub struct Did<'a> {
+    pub agent: &'a str,
+    /// What it did, without titles, names or words from private things.
+    pub what: &'a str,
+    pub outcome: &'a str,
+}
+
+/// Which lines to read.
+#[derive(Debug, Default)]
+pub struct Lines<'a> {
+    /// Only lines older than this one.
+    pub before: Option<i64>,
+    pub kind: Option<&'a str>,
+    pub outcome: Option<&'a str>,
 }
 
 /// The secret is encrypted before it reaches this crate.
@@ -249,17 +268,41 @@ impl Scope {
     /// # Errors
     /// If the database fails.
     pub async fn note(&mut self, kind: &str, what: &str) -> Result<()> {
+        self.line(kind, self.me.0, None, what, "done").await
+    }
+
+    /// What an agent did, or was stopped from doing, for this person.
+    ///
+    /// # Errors
+    /// If the database fails.
+    pub async fn agent_did(&mut self, d: &Did<'_>) -> Result<()> {
+        self.line("agents", self.me.0, Some(d.agent), d.what, d.outcome).await
+    }
+
+    /// What became of a message, or what somebody else did with this person's
+    /// draft.
+    ///
+    /// # Errors
+    /// If the database fails.
+    pub async fn note_about(&mut self, who: Uuid, what: &str, outcome: &str) -> Result<()> {
+        self.line("agents", who, None, what, outcome).await
+    }
+
+    async fn line(&mut self, kind: &str, who: Uuid, agent: Option<&str>, what: &str, outcome: &str) -> Result<()> {
         sqlx::query(
-            "insert into activity (workspace_id, person_id, what, kind)
-             values ($1, nullif($2, '00000000-0000-0000-0000-000000000000'::uuid), $3, $4)",
+            "insert into activity (workspace_id, person_id, what, kind, agent, outcome)
+             values ($1, nullif($2, '00000000-0000-0000-0000-000000000000'::uuid), $3, $4, $5, $6)",
         )
         .bind(self.ws.0)
-        .bind(self.me.0)
+        .bind(who)
         .bind(what)
         .bind(kind)
+        .bind(agent)
+        .bind(outcome)
         .execute(&mut *self.tx)
         .await?;
-        // Each new line takes a few away that are older than a year.
+        // When an owner or admin adds a line, a few that are older than a year
+        // go. The database refuses to remove newer ones.
         sqlx::query(
             "delete from activity where created_at < now() - interval '1 year'
              and id in (select id from activity where workspace_id = $1 order by id limit 20)",
@@ -272,11 +315,17 @@ impl Scope {
 
     /// # Errors
     /// If the database fails.
-    pub async fn activity(&mut self) -> Result<Vec<Activity>> {
+    pub async fn activity(&mut self, show: &Lines<'_>, most: i64) -> Result<Vec<Activity>> {
         Ok(sqlx::query_as(
-            "select id, person_id, agent, kind, what, created_at from activity
-             order by created_at desc, id desc limit 100",
+            "select id, person_id, agent, kind, what, outcome, created_at from activity
+             where ($1::bigint is null or id < $1) and ($2::text is null or kind = $2)
+               and ($3::text is null or outcome = $3)
+             order by id desc limit $4",
         )
+        .bind(show.before)
+        .bind(show.kind)
+        .bind(show.outcome)
+        .bind(most)
         .fetch_all(&mut *self.tx)
         .await?)
     }

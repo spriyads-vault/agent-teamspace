@@ -6,6 +6,10 @@ Every change that people notice is listed here. Versions follow [semantic versio
 
 **New look.** One bar at the top instead of the side menu. Today opens with the most urgent thing, ready for your yes. Chat opens beside your work, or full size under Rooms. Every page is new in light, in dark and on a phone.
 
+**Rules for agents.** In Settings, Agents, choose what agents may read, write and send: for all of them, for one of them, and for members or admins. The strictest choice wins. You can also ask for a second yes: an owner or admin reads the same words before they leave.
+
+**A fuller activity log.** It now shows each thing an agent did, for whom, and what a rule blocked. Nobody can change a line in the app. You can download it for a spreadsheet.
+
 **Fixed:** agreements in your own company. You can now write and edit them, the colleague you ask to check one can open it, and an agent can redraft it with their notes. The last button now says **Mark as sent**, because Teamspace does not send agreements yet.
 
 ## 0.1.0, 31 December 2026

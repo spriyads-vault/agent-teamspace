@@ -7,8 +7,8 @@ Please do not open a public issue. Use **Security → Report a vulnerability** o
 ## What Teamspace promises
 
 1. One company never sees another's data.
-2. Private rooms, drafts and pages are seen only by the people they belong to.
-3. Nothing is sent without its owner's yes for that exact text.
+2. Private rooms, drafts and pages are seen only by the people they belong to. The one exception is a draft whose writer asks an owner or admin for a second yes.
+3. Nothing is sent without its owner's yes for that exact text. Where the company asks for a second yes, both people must have seen the same words.
 4. Text from strangers cannot give an agent new powers.
 5. Your email and direct messages are yours. Admins cannot read them, and agents never read direct messages.
 6. Saved keys are encrypted, never shown again, and never sent to an address the owner did not choose.

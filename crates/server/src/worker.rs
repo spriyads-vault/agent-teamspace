@@ -13,7 +13,7 @@ use teamspace_agents::{
 };
 use teamspace_connectors::{SendError, email, github, gitlab};
 use teamspace_core::{
-    ActionKind, WorkspaceId,
+    ActionKind, Role, WorkspaceId,
     trust::{Power, Trust},
 };
 use teamspace_store::{
@@ -32,7 +32,12 @@ use tokio::{
 use tokio_util::task::TaskTracker;
 use uuid::Uuid;
 
-use crate::{Shared, company, demo, desk::AgentDesk, mail, models};
+use crate::{
+    Shared, company, demo,
+    desk::AgentDesk,
+    mail, models,
+    rules::{self, Rule},
+};
 
 /// After this many tries the person is told.
 const MAX_TRIES: i32 = 5;
@@ -320,7 +325,9 @@ async fn run_agent(app: &Shared, job: &Job) -> Result<(), Error> {
                     run.question
                 )
             };
-            let tools: Vec<_> = tools::all().into_iter().filter(|t| company::may_use(&ours.prefs, t.name)).collect();
+            let role = Role::parse(&person.role);
+            let may = |tool: &str| rules::may_use(&ours.prefs, &c.agent, role, tool);
+            let tools: Vec<_> = tools::all().into_iter().filter(|t| may(t.name)).collect();
             let brief = Brief {
                 system: &system,
                 tools: &tools,
@@ -497,7 +504,7 @@ async fn check(app: &Shared, job: &Job) -> Result<(), Error> {
             let only_reading: Vec<_> = tools::all()
                 .into_iter()
                 .filter(|t| t.power == Power::Read && t.name != "stop_for_conflict")
-                .filter(|t| company::may_use(&ours.prefs, t.name))
+                .filter(|t| rules::may_use(&ours.prefs, &c.agent, Role::parse(&person.role), t.name))
                 .collect();
             let ask = format!(
                 "Check this {} before it is sent.\n\nTo: {}\nSubject: {}\n\n{}",
@@ -544,8 +551,11 @@ async fn send(app: &Shared, job: &Job) -> Result<Next, Error> {
     };
     let mut s = app.work.scope(job.workspace, job.person).await?;
     s.end_send(a.id, status, &result).await?;
-    if status == "sent" {
-        s.note("agents", &format!("sent {}", crate::api::what_left(&a))).await?;
+    let what = crate::api::what_left(&a);
+    match status {
+        "sent" => s.note("agents", &format!("sent {what}")).await?,
+        "approved" => {}
+        _ => s.note_about(a.owner_id, &format!("tried to send {what}"), "failed").await?,
     }
     s.tell(Event::Actions { person: job.person.0 }).await?;
     s.commit().await?;
@@ -561,16 +571,35 @@ async fn deliver(app: &Shared, job: &Job, a: &Action) -> Result<String, SendErro
         SendError::TryAgain("Teamspace had a problem.".into())
     };
     let yes = a.approval().ok_or_else(|| refused("This was not approved.".into()))?;
-    let ready =
-        a.draft().map_err(ours)?.authorise(&yes, OffsetDateTime::now_utc()).map_err(|e| refused(e.to_string()))?;
+    let second = a.second();
+    let mut s = app.work.scope(job.workspace, job.person).await.map_err(ours)?;
+    s.must_be_active().await.map_err(ours)?;
+    // The rules may have changed since the yes.
+    match rules::for_draft(&mut s, a).await.map_err(ours)? {
+        Rule::Never => return Err(refused("Your company does not let agents write what you send.".into())),
+        Rule::Admin if second.is_none() => {
+            return Err(refused("Your company now asks for a second yes. Please approve it again.".into()));
+        }
+        _ => {}
+    }
+    let (draft, now) = (a.draft().map_err(ours)?, OffsetDateTime::now_utc());
+    let ready = match &second {
+        None => draft.authorise(&yes, now),
+        Some(second) => {
+            let p = s.person_by_id(second.approver.0).await.map_err(ours)?;
+            if p.removed || p.role == "member" {
+                return Err(refused("The person who gave the second yes is not an admin any more.".into()));
+            }
+            draft.authorise_with(&yes, second, now)
+        }
+    };
+    let ready = ready.map_err(|e| refused(e.to_string()))?;
     let d = ready.content();
     let kind = match d.kind {
         ActionKind::Email => "email",
         ActionKind::GithubIssue | ActionKind::GithubComment => "github",
         ActionKind::GitlabIssue | ActionKind::GitlabComment => "gitlab",
     };
-    let mut s = app.work.scope(job.workspace, job.person).await.map_err(ours)?;
-    s.must_be_active().await.map_err(ours)?;
     let own = company::mailbox_kind(job.person);
     // A person's own Gmail comes first, so people see who really wrote.
     let found = match (kind, s.connection(&own).await) {

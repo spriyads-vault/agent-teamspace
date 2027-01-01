@@ -78,6 +78,7 @@ h2 { margin: 0; font-size: 19px; line-height: 1.25; letter-spacing: -.02em; font
 .text.mut { color: var(--mut); }
 .segments { display: flex; gap: 2px; padding: 4px; border-radius: 22px; background: var(--track); }
 .segments.fit { display: inline-flex; }
+.segments.wrap { flex-wrap: wrap; }
 .segments button { height: 34px; padding: 0 14px; border: 0; border-radius: 17px; background: transparent; color: var(--mut); font-size: 14px; font-weight: 500; }
 .segments [aria-pressed='true'] { background: var(--segon); color: var(--ink); }
 .logo { flex: none; background: var(--ink); display: grid; place-items: center; }
@@ -652,7 +653,15 @@ button.card:hover { border-color: var(--dim); }
 .limit b { min-width: 44px; }
 .may { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; padding: 14px 0; border-bottom: 1px solid var(--ln2); }
 .may > span { flex: 1 1 220px; font-weight: 500; }
-.may .segments button { width: 74px; padding: 0; }
+.may .segments button { width: 82px; padding: 0; }
+.rules { overflow-x: auto; }
+.rules table { width: 100%; border-collapse: collapse; }
+.rules th { padding: 0 12px 8px 0; font-weight: 500; text-align: left; }
+.rules td { padding: 10px 12px 10px 0; vertical-align: middle; color: var(--ink); }
+.rules .what { display: none; }
+.rules select { width: 118px; height: 40px; padding: 0 12px; border: 1px solid var(--ln2); border-radius: 14px; font: inherit; font-size: 15px; }
+.outcome { flex: none; padding: 4px 12px; border: 1px solid var(--errb); border-radius: 14px; color: var(--err); font-size: 13px; font-weight: 500; }
+.answerit { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 22px; }
 .copy { display: flex; flex-wrap: wrap; gap: 8px; }
 .copy .field { flex: 1 1 240px; }
 .copy .quiet { height: 46px; border-radius: 23px; }
@@ -717,6 +726,14 @@ button.card:hover { border-color: var(--dim); }
   .set > div button:not(.switch), .set > div select, .set > div a.quiet { min-height: 44px; }
 }
 @media (max-width: 760px) {
+  .rules thead { display: none; }
+  .rules tr { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0 8px; padding: 12px 0; border-bottom: 1px solid var(--ln2); }
+  .rules td { padding: 4px 0; border: 0; }
+  .rules td:first-child { grid-column: 1 / -1; }
+  .rules .what { display: block; font-size: 13px; color: var(--mut); }
+  .rules select { width: 100%; padding: 0 6px; font-size: 14px; }
+  .did { flex-wrap: wrap; }
+  .did .grow { flex: 1 1 200px; }
   .shell { min-height: 0; }
   .shell:not(.settings) { height: 100dvh; }
   .topbar { flex-wrap: wrap; height: auto; padding: 8px 12px 6px; gap: 2px 4px; }

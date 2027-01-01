@@ -46,6 +46,7 @@ struct Room {
     /// The person presses Stop after this many looks.
     stop_after: Option<usize>,
     looks: Mutex<usize>,
+    refused: Mutex<Vec<String>>,
     spent: Mutex<Vec<(i64, i64)>>,
 }
 #[async_trait]
@@ -54,6 +55,9 @@ impl Desk for Room {
         self.used.lock().unwrap().push(name.into());
         let trust = if name == "search" { Trust::Outside } else { Trust::Inside };
         ToolAnswer { trust, halt: name == "stop_for_conflict", ..ToolAnswer::ok("found") }
+    }
+    async fn refused(&self, name: &str) {
+        self.refused.lock().unwrap().push(name.into());
     }
     async fn spent(&self, used: Used) -> bool {
         self.spent.lock().unwrap().push((used.input, used.output));
@@ -98,6 +102,7 @@ async fn after_reading_outside_text_it_cannot_change_a_page_but_can_still_draft(
     assert_eq!(r.unwrap().trust, Trust::Outside);
     assert_eq!(*desk.used.lock().unwrap(), ["search", "draft_email"]);
     assert!(told[1].starts_with("Refused"));
+    assert_eq!(*desk.refused.lock().unwrap(), ["edit_page"], "and it is written down");
 }
 
 #[tokio::test]

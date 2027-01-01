@@ -35,6 +35,7 @@ You get the whole app, ready to run, on the branch where work on that feature is
 | `feature/code` | Code | `features/code` | `hooks.rs`, `connectors/github.rs`, `gitlab.rs` |
 | `feature/outreach` | Outreach | `features/outreach` | `store/work.rs` |
 | `feature/agents` | Agents, cards, steps | `features/agents` | `crates/agents`, `desk.rs`, `worker.rs` |
+| `feature/agent-rules` | Rules for agents, the second yes, the activity log | `features/settings`, `emails` | `rules.rs`, `desk.rs`, `store/actions.rs` |
 | `feature/goal` | Goal | `features/goal` | `store/work.rs` |
 | `feature/review` | Review | `features/review` | `store/work.rs` |
 | `feature/decisions` | Decisions | `features/decisions` | `store/knowledge.rs` |

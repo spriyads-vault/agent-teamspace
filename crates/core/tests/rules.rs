@@ -2,7 +2,7 @@
 use proptest::prelude::*;
 use teamspace_core::{
     ActionKind, PersonId, Role,
-    approval::{APPROVAL_LIFETIME, Approval, Draft, Refusal},
+    approval::{APPROVAL_LIFETIME, ASKING_LIFETIME, Approval, Draft, Refusal},
     trust::{Power, Trust},
 };
 use time::{Duration, OffsetDateTime};
@@ -44,6 +44,24 @@ fn a_yes_expires_exactly_on_time_and_never_starts_early() {
     assert!(d.clone().authorise(&y, last).is_ok());
     assert_eq!(d.clone().authorise(&y, y.given_at + APPROVAL_LIFETIME), Err(Refusal::Expired));
     assert_eq!(d.authorise(&y, y.given_at - Duration::milliseconds(1)), Err(Refusal::Expired));
+}
+
+#[test]
+fn a_second_yes_must_come_from_somebody_else_for_the_same_words_and_in_time() {
+    let d = draft("a@b.c", "Hi", "Hello");
+    let first = yes(&d);
+    let at = first.given_at + Duration::days(2);
+    let second = Approval { approver: PersonId(Uuid::from_u128(2)), covers: d.fingerprint(), given_at: at };
+    let go = |first: &Approval, second: &Approval, now| d.clone().authorise_with(first, second, now).map(|_| ());
+    assert_eq!(go(&first, &second, at), Ok(()));
+    assert_eq!(go(&first, &first, at), Err(Refusal::WrongPerson), "nobody is their own second person");
+    assert_eq!(go(&second, &second, at), Err(Refusal::WrongPerson));
+    let other = Approval { covers: draft("a@b.c", "Hi", "Bye").fingerprint(), ..second.clone() };
+    assert_eq!(go(&first, &other, at), Err(Refusal::Changed));
+    assert_eq!(go(&other, &second, at), Err(Refusal::WrongPerson));
+    assert_eq!(go(&first, &second, at + APPROVAL_LIFETIME), Err(Refusal::Expired));
+    let late = Approval { given_at: first.given_at + ASKING_LIFETIME, ..second.clone() };
+    assert_eq!(go(&first, &late, late.given_at), Err(Refusal::Expired));
 }
 
 #[test]

@@ -8,4 +8,8 @@ agent: string | null,
 /**
  * `people`, `agents` or `security`.
  */
-kind: string, what: string, created_at: string, };
+kind: string, what: string, 
+/**
+ * `done`, `blocked` or `failed`.
+ */
+outcome: string, created_at: string, };

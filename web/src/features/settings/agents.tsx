@@ -9,6 +9,7 @@ import { Empty, Head, Panel } from '../../ui/panel';
 import { Robot, agentName } from '../../ui/robot';
 import { limitOf, money, spending } from '../agents/spending';
 import { useDesk } from '../shell/desk';
+import { Rules } from './rules';
 import { record, usePrefs, useSay, words } from './say';
 
 export const KINDS: Record<string, readonly [string, string, string]> = {
@@ -29,7 +30,7 @@ export function AgentSettings() {
   const agents = w.demo ? ['claude', 'chatgpt', 'grok'] : d.start.agents;
   const [moving, setMoving] = useState<Record<string, number>>({});
   const choose = (id: string, to: string) => {
-    if (to === 'always' && (id === 'send' || id === 'pay')) return say('Sending and paying always wait for a person’s yes. That cannot be turned off.');
+    if (to === 'always' && id === 'pay') return say('Paying always waits for a person’s yes. That cannot be turned off.');
     if (id === 'dm' && to !== 'never') return say('Agents never read private messages between people. That cannot be turned on.');
     if (to === 'ask' && (id === 'read' || id === 'write')) return say('Asking before each look or draft is not ready yet. Choose Always or Never.');
     put({ agents: { ...DEFAULT, ...may, [id]: to } });
@@ -59,10 +60,11 @@ export function AgentSettings() {
         })}
         <Panel title="What every agent may do">
           {MAY.map(([id, text]) => (
-            <div key={id} className="may"><span>{text}</span><Segments label={text} value={words(may[id], DEFAULT[id])} onPick={(v) => choose(id, v)} options={[['always', 'Always'], ['ask', 'Ask'], ['never', 'Never']]} /></div>
+            <div key={id} className="may"><span>{text}</span><Segments label={text} value={words(may[id], DEFAULT[id])} onPick={(v) => choose(id, v)} options={id === 'send' ? [['ask', 'Ask'], ['admin', 'Admin too'], ['never', 'Never']] : [['always', 'Always'], ['ask', 'Ask'], ['never', 'Never']]} /></div>
           ))}
-          <p className="sm" style={{ margin: '12px 0 0' }}>“Ask” means a person sees the exact message or amount and says yes first.</p>
+          <p className="sm" style={{ margin: '12px 0 0' }}>“Ask” means a person sees the exact message or amount and says yes first. “Admin too” means an owner or admin reads the same words and says yes as well.</p>
         </Panel>
+        <Rules agents={agents} rules={record(prefs['rules'])} put={(rules) => put({ rules })} />
         <Panel title="Your own assistant" note="Claude, ChatGPT or any app that supports MCP">
           <div className="copy">
             <div className="field"><input readOnly aria-label="Connection address" value={w.demo ? 'https://mendwell.teamspace.example/mcp' : `${location.origin}/mcp`} /></div>
